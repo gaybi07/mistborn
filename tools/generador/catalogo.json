@@ -1,0 +1,1724 @@
+[
+{
+"n": "Moneda reforzada",
+"r": {
+"S": 50,
+"P": 50
+},
+"t": "P",
+"d": "La Moneda de combate y la Ráfaga pegan un 40 % más y tumban a quien no se cubre.",
+"o": "L16"
+},
+{
+"n": "Impulso explosivo",
+"r": {
+"S": 40,
+"P": 60
+},
+"t": "A",
+"d": "Salto de acero que al aterrizar suelta una patada de peltre: aturde y empuja a los que están cerca.",
+"o": "L16"
+},
+{
+"n": "Lluvia de acero",
+"r": {
+"S": 80,
+"P": 20
+},
+"t": "A",
+"d": "Un anillo de monedas a tu alrededor que sale disparado con fuerza de peltre: el doble de daño que la Ráfaga.",
+"o": "L16"
+},
+{
+"n": "Balanceo veloz",
+"r": {
+"I": 50,
+"P": 50
+},
+"t": "P",
+"d": "Colgada del Gancho o tirando de un ancla ganás velocidad y no gastás aguante.",
+"o": "L16"
+},
+{
+"n": "Tirón de fuerza",
+"r": {
+"I": 60,
+"P": 40
+},
+"t": "A",
+"d": "Arrastrás a un enemigo pesado (un koloss) sin que te mueva, y le pegás cuando llega.",
+"o": "L16"
+},
+{
+"n": "Gancho de titán",
+"r": {
+"I": 30,
+"P": 70
+},
+"t": "A",
+"d": "Tirás de un ancla y salís como proyectil: atropellás y tumbás a todo lo que hay en el camino.",
+"o": "L16"
+},
+{
+"n": "Vuelo fino",
+"r": {
+"S": 50,
+"I": 50
+},
+"t": "P",
+"d": "Al pasar de empujar a tirar (o al revés) no perdés nada de velocidad.",
+"o": "L16"
+},
+{
+"n": "Doble ancla",
+"r": {
+"S": 60,
+"I": 40
+},
+"t": "A",
+"d": "Empujás una cosa y tirás de otra a la vez: te quedás quieta en el aire 4 s, apuntando.",
+"o": "L16"
+},
+{
+"n": "Maestría del cielo",
+"r": {
+"S": 40,
+"I": 60
+},
+"t": "Bf",
+"d": "15 s de vuelo gastando la mitad de acero y hierro.",
+"o": "L16"
+},
+{
+"n": "Puntería",
+"r": {
+"S": 50,
+"T": 50
+},
+"t": "P",
+"d": "Ves la trayectoria de tus monedas antes de tirarlas.",
+"o": "L16"
+},
+{
+"n": "Anclas lejanas",
+"r": {
+"S": 30,
+"T": 70
+},
+"t": "P",
+"d": "Las anclas de metal se ven resaltadas hasta 60 m, aun de noche y en la bruma.",
+"o": "L16"
+},
+{
+"n": "Tiro perfecto",
+"r": {
+"S": 70,
+"T": 30
+},
+"t": "A",
+"d": "Una moneda que siempre va a la cabeza: crítico seguro hasta 60 m.",
+"o": "L16"
+},
+{
+"n": "Ojo de imán",
+"r": {
+"I": 50,
+"T": 50
+},
+"t": "P",
+"d": "Ves las anclas para tirar hasta 80 m.",
+"o": "L16"
+},
+{
+"n": "Anclas ocultas",
+"r": {
+"I": 30,
+"T": 70
+},
+"t": "P",
+"d": "Ves el metal escondido: herrajes dentro de las paredes y armas guardadas.",
+"o": "L16"
+},
+{
+"n": "Mapa de anclas",
+"r": {
+"I": 70,
+"T": 30
+},
+"t": "A",
+"d": "Marca en la brújula todas las anclas útiles a 100 m durante 20 s.",
+"o": "L16"
+},
+{
+"n": "Reflejos",
+"r": {
+"P": 50,
+"T": 50
+},
+"t": "P",
+"d": "La ventana del parry dura el doble y te recuperás antes de cada golpe.",
+"o": "L16"
+},
+{
+"n": "Contraataque",
+"r": {
+"P": 60,
+"T": 40
+},
+"t": "Bf",
+"d": "4 s: si te pegan cuerpo a cuerpo, devolvés el golpe al instante.",
+"o": "L16"
+},
+{
+"n": "Sentidos de guerrero",
+"r": {
+"P": 40,
+"T": 60
+},
+"t": "Bf",
+"d": "10 s: ves venir cada golpe (marca roja) y esquivar te cuesta la mitad de aguante.",
+"o": "L16"
+},
+{
+"n": "Golpe preciso",
+"r": {
+"P": 90,
+"A": 10
+},
+"t": "P",
+"d": "Tus golpes cuerpo a cuerpo no fallan ni se bloquean.",
+"o": "L16"
+},
+{
+"n": "Esquiva y contragolpe",
+"r": {
+"P": 80,
+"A": 20
+},
+"t": "A",
+"d": "3 s: esquivás el próximo golpe y respondés con un crítico.",
+"o": "L16"
+},
+{
+"n": "Danza de batalla",
+"r": {
+"P": 70,
+"A": 30
+},
+"t": "Bf",
+"d": "8 s: cada golpe tuyo es crítico y cada golpe que te tiran lo esquivás.",
+"o": "L16"
+},
+{
+"n": "Moneda certera",
+"r": {
+"S": 90,
+"A": 10
+},
+"t": "P",
+"d": "La Moneda de combate se corrige sola hacia el enemigo más cercano a la mira.",
+"o": "L16"
+},
+{
+"n": "Disparo que rebota",
+"r": {
+"S": 80,
+"A": 20
+},
+"t": "A",
+"d": "Una moneda que rebota entre hasta 4 enemigos.",
+"o": "L16"
+},
+{
+"n": "Tormenta guiada",
+"r": {
+"S": 70,
+"A": 30
+},
+"t": "A",
+"d": "12 monedas, cada una a un enemigo distinto, que no fallan.",
+"o": "L16"
+},
+{
+"n": "Rastreo fino",
+"r": {
+"T": 50,
+"B": 50
+},
+"t": "P",
+"d": "El pulso de bronce te dice a qué distancia y a qué altura está cada alomántico.",
+"o": "L16"
+},
+{
+"n": "Seguir a un alomante",
+"r": {
+"T": 40,
+"B": 60
+},
+"t": "A",
+"d": "Marcás a un alomántico: 30 s ves su rastro aunque deje de quemar.",
+"o": "L16"
+},
+{
+"n": "Caza",
+"r": {
+"T": 60,
+"B": 40
+},
+"t": "Bf",
+"d": "20 s: vas más rápido hacia el último alomántico que sentiste y le pegás un 25 % más.",
+"o": "L16"
+},
+{
+"n": "Escudo y rastreo",
+"r": {
+"C": 50,
+"B": 50
+},
+"t": "P",
+"d": "Con cobre encendido seguís sintiendo los pulsos de bronce.",
+"o": "L16"
+},
+{
+"n": "Nube con alarma",
+"r": {
+"C": 60,
+"B": 40
+},
+"t": "P",
+"d": "Si un alomántico entra en tu nube, te avisa y lo marca.",
+"o": "L16"
+},
+{
+"n": "Nube invisible",
+"r": {
+"C": 70,
+"B": 30
+},
+"t": "Bf",
+"d": "15 s: tu nube no la encuentra nadie, ni con Cazar.",
+"o": "L16"
+},
+{
+"n": "Mano doble",
+"r": {
+"Z": 50,
+"L": 50
+},
+"t": "A",
+"d": "A un NPC le apagás el miedo y le encendés la ira: se lanza contra el enemigo que elijas.",
+"o": "L16"
+},
+{
+"n": "Emociones encadenadas",
+"r": {
+"Z": 60,
+"L": 40
+},
+"t": "Db",
+"d": "Lo que le hacés a uno (ira o calma) salta a los 3 más cercanos.",
+"o": "L16"
+},
+{
+"n": "Dominio total",
+"r": {
+"Z": 40,
+"L": 60
+},
+"t": "A",
+"d": "Un NPC (no un jefe) queda a tus órdenes 60 s: pelea, se rinde o huye cuando digas.",
+"o": "L16"
+},
+{
+"n": "Paso de humo",
+"r": {
+"C": 50,
+"T": 50
+},
+"t": "P",
+"d": "Tus pasos no hacen ruido: los guardias no te oyen llegar.",
+"o": "L16"
+},
+{
+"n": "Sigilo silencioso",
+"r": {
+"C": 60,
+"T": 40
+},
+"t": "Bf",
+"d": "15 s: oís a todos a 30 m y nadie te oye a vos.",
+"o": "L16"
+},
+{
+"n": "Sombra",
+"r": {
+"C": 70,
+"T": 30
+},
+"t": "Bf",
+"d": "10 s: en la oscuridad o la bruma nadie te ve a más de 4 m.",
+"o": "L16"
+},
+{
+"n": "Provocación de acero",
+"r": {
+"S": 50,
+"Z": 50
+},
+"t": "Db",
+"d": "La moneda que pega enardece: el golpeado viene a buscarte sin cubrirse (recibe un 25 % más).",
+"o": ""
+},
+{
+"n": "Disparo de furia",
+"r": {
+"S": 70,
+"Z": 30
+},
+"t": "A",
+"d": "Empujás a un enemigo contra otro: quedan peleándose entre ellos 6 s.",
+"o": ""
+},
+{
+"n": "Empujón calmante",
+"r": {
+"S": 60,
+"L": 40
+},
+"t": "A",
+"d": "Un empujón suave que aleja a un enemigo y lo deja calmo 8 s.",
+"o": ""
+},
+{
+"n": "Disuasión",
+"r": {
+"S": 40,
+"L": 60
+},
+"t": "P",
+"d": "Los enemigos que empujaste tardan más en volver a atacarte (un 30 % menos seguido).",
+"o": ""
+},
+{
+"n": "Disparo fantasma",
+"r": {
+"S": 60,
+"C": 40
+},
+"t": "A",
+"d": "Una moneda que no se oye: el golpeado no sabe de dónde vino y no te busca.",
+"o": ""
+},
+{
+"n": "Empuje oculto",
+"r": {
+"S": 30,
+"C": 70
+},
+"t": "P",
+"d": "Tus empujes y tus monedas no los siente el bronce ajeno.",
+"o": ""
+},
+{
+"n": "Contraempuje",
+"r": {
+"S": 50,
+"B": 50
+},
+"t": "P",
+"d": "Cuando sentís que un alomántico empuja, tu próximo empujón sale el doble de fuerte.",
+"o": ""
+},
+{
+"n": "Golpe al pulso",
+"r": {
+"S": 70,
+"B": 30
+},
+"t": "A",
+"d": "Una moneda al alomántico que estás sintiendo, aunque esté detrás de una pared.",
+"o": ""
+},
+{
+"n": "Arrastre furioso",
+"r": {
+"I": 60,
+"Z": 40
+},
+"t": "A",
+"d": "Traés a un enemigo y llega enardecido contra el más cercano de los suyos.",
+"o": ""
+},
+{
+"n": "Señuelo de metal",
+"r": {
+"I": 40,
+"Z": 60
+},
+"t": "Db",
+"d": "Tirás de las armas de un grupo y las dejás en el piso: se pelean por ellas.",
+"o": ""
+},
+{
+"n": "Desarme manso",
+"r": {
+"I": 50,
+"L": 50
+},
+"t": "A",
+"d": "Le sacás el arma a un enemigo y queda calmo: no va a buscarla.",
+"o": ""
+},
+{
+"n": "Tirón sereno",
+"r": {
+"I": 30,
+"L": 70
+},
+"t": "P",
+"d": "Lo que arrastrás con el hierro llega aplacado: no te ataca enseguida.",
+"o": ""
+},
+{
+"n": "Tirón sigiloso",
+"r": {
+"I": 60,
+"C": 40
+},
+"t": "A",
+"d": "Un arrastre que el enemigo no siente venir: llega aturdido el doble de tiempo.",
+"o": ""
+},
+{
+"n": "Gancho en sombra",
+"r": {
+"I": 40,
+"C": 60
+},
+"t": "P",
+"d": "Usar el Gancho no te saca de la nube ni te delata.",
+"o": ""
+},
+{
+"n": "Imán de alomantes",
+"r": {
+"I": 50,
+"B": 50
+},
+"t": "A",
+"d": "Traés hacia vos al alomántico que estás sintiendo, aunque esté tras una pared.",
+"o": ""
+},
+{
+"n": "Lectura del tirón",
+"r": {
+"I": 30,
+"B": 70
+},
+"t": "P",
+"d": "Sentís cuándo alguien va a tirar de tu metal y te soltás solo.",
+"o": ""
+},
+{
+"n": "Tirón certero",
+"r": {
+"I": 90,
+"A": 10
+},
+"t": "P",
+"d": "El Tirón básico agarra siempre lo que querías, aunque esté medio tapado.",
+"o": ""
+},
+{
+"n": "Ancla del futuro",
+"r": {
+"I": 70,
+"A": 30
+},
+"t": "A",
+"d": "Tirás de donde va a estar un enemigo: lo traés aunque esté corriendo, y llega aturdido.",
+"o": ""
+},
+{
+"n": "Rugido de guerra",
+"r": {
+"P": 60,
+"Z": 40
+},
+"t": "Bf",
+"d": "10 s: vos y tus aliados cercanos pegan un 20 % más y no se asustan.",
+"o": ""
+},
+{
+"n": "Furia contagiosa",
+"r": {
+"P": 40,
+"Z": 60
+},
+"t": "Db",
+"d": "Los enemigos a 8 m se enardecen y bajan la guardia (reciben un 30 % más).",
+"o": ""
+},
+{
+"n": "Calma de hierro",
+"r": {
+"P": 50,
+"L": 50
+},
+"t": "P",
+"d": "Lo emocional ajeno no te saca del combate: tambaleás la mitad.",
+"o": ""
+},
+{
+"n": "Golpe sedante",
+"r": {
+"P": 40,
+"L": 60
+},
+"t": "A",
+"d": "Un golpe que aturde y deja calmo al enemigo 6 s.",
+"o": ""
+},
+{
+"n": "Golpe callado",
+"r": {
+"P": 50,
+"C": 50
+},
+"t": "P",
+"d": "Tus golpes cuerpo a cuerpo no alertan a los NPC cercanos.",
+"o": ""
+},
+{
+"n": "Embestida fantasma",
+"r": {
+"P": 60,
+"C": 40
+},
+"t": "A",
+"d": "Una embestida desde tu nube: el golpeado no te ve venir (crítico).",
+"o": ""
+},
+{
+"n": "Instinto del cazador",
+"r": {
+"P": 50,
+"B": 50
+},
+"t": "P",
+"d": "Sentís cuándo un alomántico aviva peltre: su próximo golpe te hace la mitad.",
+"o": ""
+},
+{
+"n": "Golpe al quemar",
+"r": {
+"P": 70,
+"B": 30
+},
+"t": "A",
+"d": "Un golpe que, si el enemigo está quemando metales, se los apaga 3 s.",
+"o": ""
+},
+{
+"n": "Leer la ira",
+"r": {
+"T": 60,
+"Z": 40
+},
+"t": "P",
+"d": "Ves sobre cada NPC qué emoción tiene: ira, miedo o calma.",
+"o": ""
+},
+{
+"n": "Ira encendida",
+"r": {
+"T": 40,
+"Z": 60
+},
+"t": "Db",
+"d": "Un NPC encandilado y enardecido a la vez: ataca a lo que tenga más cerca.",
+"o": ""
+},
+{
+"n": "Calma atenta",
+"r": {
+"T": 50,
+"L": 50
+},
+"t": "Bf",
+"d": "15 s: los NPC que te ven no se alarman y vos los oís a todos.",
+"o": ""
+},
+{
+"n": "Ojos cansados",
+"r": {
+"T": 40,
+"L": 60
+},
+"t": "Db",
+"d": "Aplacás los sentidos de un NPC: te detecta desde la mitad de distancia 20 s.",
+"o": ""
+},
+{
+"n": "Visión del instante",
+"r": {
+"T": 80,
+"A": 20
+},
+"t": "Bf",
+"d": "5 s: ves la trayectoria de cada proyectil y golpe que viene hacia vos.",
+"o": ""
+},
+{
+"n": "Ojo del futuro",
+"r": {
+"T": 90,
+"A": 10
+},
+"t": "P",
+"d": "Ves una sombra de dónde va a estar el enemigo que mirás.",
+"o": ""
+},
+{
+"n": "Ira sin origen",
+"r": {
+"Z": 50,
+"C": 50
+},
+"t": "Db",
+"d": "Enardecés a un grupo sin que sepan que fuiste vos: se pelean entre ellos.",
+"o": ""
+},
+{
+"n": "Calor oculto",
+"r": {
+"Z": 40,
+"C": 60
+},
+"t": "P",
+"d": "Tu cinc no lo siente el bronce ajeno.",
+"o": ""
+},
+{
+"n": "Pulso de furia",
+"r": {
+"Z": 50,
+"B": 50
+},
+"t": "Db",
+"d": "Enardecés a todos los alománticos que sentís (40 m).",
+"o": ""
+},
+{
+"n": "Lectura del pulso",
+"r": {
+"Z": 40,
+"B": 60
+},
+"t": "P",
+"d": "Ves qué emoción quiere provocarte un Aplacador o un Enardecedor y te dura la mitad.",
+"o": ""
+},
+{
+"n": "Ira guiada",
+"r": {
+"Z": 80,
+"A": 20
+},
+"t": "A",
+"d": "El NPC enardecido ataca al enemigo exacto que marcás.",
+"o": ""
+},
+{
+"n": "Furia del instante",
+"r": {
+"Z": 70,
+"A": 30
+},
+"t": "Bf",
+"d": "6 s: cada golpe enardece al golpeado, que se descubre (recibe un 50 % más).",
+"o": ""
+},
+{
+"n": "Calma invisible",
+"r": {
+"L": 60,
+"C": 40
+},
+"t": "Db",
+"d": "Aplacás a un grupo sin que el bronce lo sienta ni sepan que fuiste vos.",
+"o": ""
+},
+{
+"n": "Nube serena",
+"r": {
+"L": 50,
+"C": 50
+},
+"t": "P",
+"d": "Los enemigos que entran a tu nube se calman: atacan más lento.",
+"o": ""
+},
+{
+"n": "Calmar alomantes",
+"r": {
+"L": 50,
+"B": 50
+},
+"t": "Db",
+"d": "Aplacás a todos los alománticos que sentís: no pueden avivar 8 s.",
+"o": ""
+},
+{
+"n": "Paz en el pulso",
+"r": {
+"L": 40,
+"B": 60
+},
+"t": "P",
+"d": "Los alománticos que sentís quemar no se enojan con vos al verte.",
+"o": ""
+},
+{
+"n": "Calma del futuro",
+"r": {
+"L": 80,
+"A": 20
+},
+"t": "A",
+"d": "Calmás al enemigo justo antes de que ataque: su golpe no sale.",
+"o": ""
+},
+{
+"n": "Rendición segura",
+"r": {
+"L": 70,
+"A": 30
+},
+"t": "A",
+"d": "Hacés rendirse a un enemigo con menos de la mitad de la vida.",
+"o": ""
+},
+{
+"n": "Nube del futuro",
+"r": {
+"C": 80,
+"A": 20
+},
+"t": "P",
+"d": "Tu nube también tapa tu atium: nadie ve tus sombras del futuro.",
+"o": ""
+},
+{
+"n": "Paso adelantado",
+"r": {
+"C": 70,
+"A": 30
+},
+"t": "A",
+"d": "Desaparecés de la vista y aparecés 6 m más adelante, donde nadie te esperaba.",
+"o": ""
+},
+{
+"n": "Pulso del futuro",
+"r": {
+"B": 80,
+"A": 20
+},
+"t": "P",
+"d": "El bronce te avisa de un poder un segundo antes (el doble que Anticipar).",
+"o": ""
+},
+{
+"n": "Romper el atium",
+"r": {
+"B": 70,
+"A": 30
+},
+"t": "Db",
+"d": "Un pulso que anula el atium de los enemigos a 15 m durante 6 s.",
+"o": ""
+},
+{
+"n": "Lluvia de anclas",
+"r": {
+"S": 40,
+"I": 40,
+"P": 20
+},
+"t": "A",
+"d": "Empujás y tirás de todas las monedas a 10 m a la vez: giran a tu alrededor y salen disparadas.",
+"o": ""
+},
+{
+"n": "Meteoro",
+"r": {
+"S": 50,
+"I": 30,
+"P": 20
+},
+"t": "A",
+"d": "Desde lo alto te tirás contra un ancla del piso: impacto en área que crece con la altura.",
+"o": ""
+},
+{
+"n": "Ojo de tirador",
+"r": {
+"S": 50,
+"I": 20,
+"T": 30
+},
+"t": "P",
+"d": "Ves las trayectorias de tus monedas y de las ajenas, a tiempo para empujarlas.",
+"o": ""
+},
+{
+"n": "Francotiradora",
+"r": {
+"S": 60,
+"P": 20,
+"T": 20
+},
+"t": "Bf",
+"d": "10 s quieta: tus monedas llegan el doble de lejos y pegan un 50 % más.",
+"o": ""
+},
+{
+"n": "Brutal precisión",
+"r": {
+"I": 20,
+"P": 50,
+"T": 30
+},
+"t": "Bf",
+"d": "10 s: tus golpes buscan el punto débil: un 30 % más y rompen la guardia.",
+"o": ""
+},
+{
+"n": "Remolino de metal",
+"r": {
+"S": 40,
+"I": 40,
+"A": 20
+},
+"t": "A",
+"d": "8 monedas que te orbitan y salen solas contra quien se acerca, sin fallar.",
+"o": ""
+},
+{
+"n": "Cometa",
+"r": {
+"S": 30,
+"P": 50,
+"A": 20
+},
+"t": "A",
+"d": "Te lanzás con acero y caés con peltre justo donde va a estar el enemigo.",
+"o": ""
+},
+{
+"n": "Bailarina de sombras",
+"r": {
+"P": 40,
+"T": 40,
+"A": 20
+},
+"t": "Bf",
+"d": "6 s: esquivás todo lo cuerpo a cuerpo y contestás cada esquive.",
+"o": ""
+},
+{
+"n": "Titiritera",
+"r": {
+"Z": 40,
+"L": 40,
+"C": 20
+},
+"t": "A",
+"d": "Tomás a un NPC desde tu nube: nadie sabe que lo manejás (60 s).",
+"o": ""
+},
+{
+"n": "Pánico en el pulso",
+"r": {
+"Z": 40,
+"L": 30,
+"B": 30
+},
+"t": "Db",
+"d": "A todos los alománticos que sentís: el miedo les apaga los metales 4 s.",
+"o": ""
+},
+{
+"n": "Lectura de multitudes",
+"r": {
+"T": 40,
+"Z": 30,
+"L": 30
+},
+"t": "P",
+"d": "Ves las emociones de toda la gente a 30 m y quién es fácil de domar.",
+"o": ""
+},
+{
+"n": "Velo perfecto",
+"r": {
+"T": 30,
+"C": 40,
+"B": 30
+},
+"t": "Bf",
+"d": "15 s: nadie te detecta, ni con bronce, ni con estaño, ni con Cazar.",
+"o": ""
+},
+{
+"n": "Vigía oculta",
+"r": {
+"L": 20,
+"C": 40,
+"B": 40
+},
+"t": "P",
+"d": "Dentro de tu nube tus aliados no se asustan ni se enojan.",
+"o": ""
+},
+{
+"n": "Cazadora de humos",
+"r": {
+"Z": 20,
+"C": 30,
+"B": 50
+},
+"t": "A",
+"d": "Rompés la nube de un Humeador y lo enardecés contra sus aliados.",
+"o": ""
+},
+{
+"n": "Bala silenciosa",
+"r": {
+"S": 50,
+"C": 30,
+"B": 20
+},
+"t": "A",
+"d": "Una moneda al alomántico que sentís: no la siente venir y no puede esquivarla.",
+"o": ""
+},
+{
+"n": "Garfio fantasma",
+"r": {
+"I": 50,
+"C": 30,
+"B": 20
+},
+"t": "A",
+"d": "Tirás de un alomántico escondido y lo sacás de su nube.",
+"o": ""
+},
+{
+"n": "Asesina",
+"r": {
+"P": 40,
+"T": 20,
+"C": 40
+},
+"t": "P",
+"d": "Con cobre y estaño encendidos, un 80 % más contra quien no te ve.",
+"o": ""
+},
+{
+"n": "Empujón del berserker",
+"r": {
+"S": 40,
+"P": 20,
+"Z": 40
+},
+"t": "A",
+"d": "Empujás a un enemigo enardecido: vuela el doble y cae aturdido.",
+"o": ""
+},
+{
+"n": "Abrazo de hierro",
+"r": {
+"I": 40,
+"P": 30,
+"L": 30
+},
+"t": "A",
+"d": "Traés a un enemigo, lo sujetás y se calma: queda rendido 4 s.",
+"o": ""
+},
+{
+"n": "Disparo de seda",
+"r": {
+"S": 40,
+"L": 40,
+"C": 20
+},
+"t": "A",
+"d": "Una moneda que no hiere: calma al que toca y lo deja confundido 6 s.",
+"o": ""
+},
+{
+"n": "Enjambre furioso",
+"r": {
+"I": 40,
+"Z": 40,
+"B": 20
+},
+"t": "Db",
+"d": "Tirás del metal de los alománticos que sentís: llegan enardecidos entre ellos.",
+"o": ""
+},
+{
+"n": "Guardia de hierro",
+"r": {
+"P": 40,
+"Z": 30,
+"L": 30
+},
+"t": "Bf",
+"d": "10 s: los enemigos cerca se enardecen contra vos y vos aguantás el doble.",
+"o": ""
+},
+{
+"n": "Rastro del futuro",
+"r": {
+"T": 40,
+"B": 40,
+"A": 20
+},
+"t": "P",
+"d": "Ves por dónde va a pasar un alomántico que sentís.",
+"o": ""
+},
+{
+"n": "Sombra adelantada",
+"r": {
+"T": 30,
+"C": 50,
+"A": 20
+},
+"t": "Bf",
+"d": "8 s: cada vez que te ven, ya no estás: te corrés sola un paso.",
+"o": ""
+},
+{
+"n": "Instinto de enjambre",
+"r": {
+"Z": 40,
+"B": 40,
+"A": 20
+},
+"t": "Db",
+"d": "Los alománticos que sentís atacan antes de tiempo y fallan.",
+"o": ""
+},
+{
+"n": "Ojo del halcón",
+"r": {
+"S": 40,
+"T": 40,
+"B": 20
+},
+"t": "P",
+"d": "Ves a los Lanzamonedas por su pulso, y tus monedas ganan contra las suyas.",
+"o": ""
+},
+{
+"n": "Red de anclas",
+"r": {
+"I": 40,
+"T": 40,
+"B": 20
+},
+"t": "A",
+"d": "Marcás las anclas cerca de un alomántico: lo podés arrastrar contra ellas.",
+"o": ""
+},
+{
+"n": "Cuerpo atento",
+"r": {
+"P": 40,
+"T": 30,
+"B": 30
+},
+"t": "P",
+"d": "Sentís cada golpe que viene por la espalda y te das vuelta a tiempo.",
+"o": ""
+},
+{
+"n": "Huida invisible",
+"r": {
+"S": 30,
+"I": 30,
+"C": 40
+},
+"t": "A",
+"d": "Un salto de acero desde tu nube: los que te seguían te pierden.",
+"o": ""
+},
+{
+"n": "Golpe sin rastro",
+"r": {
+"P": 40,
+"Z": 20,
+"C": 40
+},
+"t": "A",
+"d": "Un golpe que enardece y nadie sabe de dónde vino: el golpeado ataca a un compañero.",
+"o": ""
+},
+{
+"n": "Susurro",
+"r": {
+"T": 30,
+"L": 40,
+"C": 30
+},
+"t": "A",
+"d": "Calmás a un guardia en silencio: deja su puesto sin dar la alarma.",
+"o": ""
+},
+{
+"n": "Marca de acero",
+"r": {
+"S": 40,
+"I": 20,
+"T": 40
+},
+"t": "Db",
+"d": "Marcás a un enemigo: tus monedas lo buscan solas 15 s.",
+"o": ""
+},
+{
+"n": "Coraza de monedas",
+"r": {
+"S": 40,
+"I": 20,
+"P": 40
+},
+"t": "Bf",
+"d": "Monedas pegadas al cuerpo: 10 s recibís un 40 % menos de los golpes.",
+"o": ""
+},
+{
+"n": "Martillo de hierro",
+"r": {
+"S": 20,
+"I": 50,
+"P": 30
+},
+"t": "A",
+"d": "Traés una farola o una reja y la usás para golpear en área.",
+"o": ""
+},
+{
+"n": "Pulso de acero",
+"r": {
+"S": 40,
+"T": 20,
+"B": 40
+},
+"t": "A",
+"d": "Un empujón que sale contra todos los alománticos que sentís a la vez.",
+"o": ""
+},
+{
+"n": "Desarme del futuro",
+"r": {
+"I": 60,
+"T": 20,
+"A": 20
+},
+"t": "A",
+"d": "Le sacás el arma justo cuando va a pegar: el golpe no sale.",
+"o": ""
+},
+{
+"n": "Sangre fría",
+"r": {
+"P": 30,
+"T": 20,
+"L": 50
+},
+"t": "Bf",
+"d": "10 s sin miedo, sin ira y sin tambaleo.",
+"o": ""
+},
+{
+"n": "Ola de miedo",
+"r": {
+"S": 20,
+"Z": 50,
+"L": 30
+},
+"t": "Db",
+"d": "Un empujón que asusta: los NPC a 10 m huyen 6 s.",
+"o": ""
+},
+{
+"n": "Calma de la bruma",
+"r": {
+"Z": 20,
+"L": 40,
+"C": 40
+},
+"t": "Db",
+"d": "Los enemigos a 12 m pierden las ganas de pelear: pegan un 40 % menos.",
+"o": ""
+},
+{
+"n": "Oler el miedo",
+"r": {
+"T": 40,
+"Z": 30,
+"B": 30
+},
+"t": "P",
+"d": "Los NPC asustados se ven marcados y les pegás crítico.",
+"o": ""
+},
+{
+"n": "Lectura del combate",
+"r": {
+"P": 20,
+"T": 40,
+"B": 40
+},
+"t": "P",
+"d": "Ves qué metal va a usar cada alomántico antes de que lo use.",
+"o": ""
+},
+{
+"n": "Golpe del instante",
+"r": {
+"S": 20,
+"P": 60,
+"A": 20
+},
+"t": "A",
+"d": "Un golpe que llega antes de que el enemigo termine de moverse: no se esquiva.",
+"o": ""
+},
+{
+"n": "Monedas de cristal",
+"r": {
+"S": 50,
+"T": 30,
+"C": 20
+},
+"t": "A",
+"d": "Monedas que no se ven ni se oyen: el blanco no las esquiva.",
+"o": ""
+},
+{
+"n": "Carga del koloss",
+"r": {
+"I": 20,
+"P": 60,
+"Z": 20
+},
+"t": "A",
+"d": "Corrés y tirás de todo lo metálico cerca: llegás con una lluvia de metal.",
+"o": ""
+},
+{
+"n": "Vínculo de hierro",
+"r": {
+"I": 40,
+"Z": 40,
+"L": 20
+},
+"t": "Bf",
+"d": "Tu domado queda unido a vos 30 s: viene cuando tirás y se cura al calmarlo.",
+"o": ""
+},
+{
+"n": "Detectar amenaza",
+"r": {
+"T": 30,
+"L": 20,
+"B": 50
+},
+"t": "P",
+"d": "El que te va a atacar se marca en rojo y se calma un poco al verte.",
+"o": ""
+},
+{
+"n": "Ancla serena",
+"r": {
+"I": 40,
+"L": 40,
+"C": 20
+},
+"t": "P",
+"d": "Los NPC que arrastrás llegan calmos y no alertan a nadie.",
+"o": ""
+},
+{
+"n": "Pulso protector",
+"r": {
+"P": 20,
+"C": 30,
+"B": 50
+},
+"t": "Bf",
+"d": "10 s: tus aliados a 8 m sienten los ataques y esquivan mejor.",
+"o": ""
+},
+{
+"n": "Ira de acero",
+"r": {
+"S": 30,
+"Z": 40,
+"B": 30
+},
+"t": "Db",
+"d": "Los Lanzamonedas que sentís les disparan a sus aliados.",
+"o": ""
+},
+{
+"n": "Golpe de bruma",
+"r": {
+"P": 40,
+"L": 30,
+"C": 30
+},
+"t": "A",
+"d": "Un golpe que deja al enemigo sin verte ni querer pelear 4 s.",
+"o": ""
+},
+{
+"n": "Visión total",
+"r": {
+"T": 50,
+"B": 30,
+"A": 20
+},
+"t": "Bf",
+"d": "10 s: ves gente, alománticos, anclas y la sombra del futuro de cada uno.",
+"o": ""
+},
+{
+"n": "Escudo del futuro",
+"r": {
+"S": 40,
+"P": 40,
+"A": 20
+},
+"t": "Bf",
+"d": "6 s: el Escudo de monedas desvía todo, también las monedas y los proyectiles.",
+"o": ""
+},
+{
+"n": "Cadena",
+"r": {
+"S": 40,
+"I": 40,
+"Z": 20
+},
+"t": "A",
+"d": "Tirás de un enemigo y empujás a otro contra él: chocan y se enojan entre sí.",
+"o": ""
+},
+{
+"n": "Mente fortaleza",
+"r": {
+"T": 20,
+"L": 30,
+"C": 50
+},
+"t": "P",
+"d": "Lo emocional ajeno no te toca y el estaño ajeno no te encuentra.",
+"o": ""
+},
+{
+"n": "Tormenta de Kelsier",
+"r": {
+"S": 30,
+"I": 30,
+"P": 20,
+"A": 20
+},
+"t": "A",
+"d": "Todo el metal a 15 m gira a tu alrededor y sale contra cada enemigo, guiado por el atium.",
+"o": ""
+},
+{
+"n": "Ascensión",
+"r": {
+"S": 30,
+"I": 30,
+"P": 20,
+"T": 20
+},
+"t": "Bf",
+"d": "20 s de vuelo perfecto: no gastás aguante, no te caés y ves todas las anclas.",
+"o": ""
+},
+{
+"n": "Señora de la bruma",
+"r": {
+"S": 20,
+"I": 20,
+"T": 30,
+"C": 30
+},
+"t": "Bf",
+"d": "20 s invisible en la bruma, sin ruido, moviéndote con monedas.",
+"o": ""
+},
+{
+"n": "Rebelión",
+"r": {
+"Z": 30,
+"L": 30,
+"C": 20,
+"B": 20
+},
+"t": "A",
+"d": "Los NPC a 20 m se rebelan contra sus jefes o se van (los jefes no).",
+"o": ""
+},
+{
+"n": "Guerrera total",
+"r": {
+"S": 20,
+"P": 30,
+"T": 30,
+"A": 20
+},
+"t": "Bf",
+"d": "10 s de todo: más fuerte, ves venir los golpes, esquivás y tus monedas no fallan.",
+"o": ""
+},
+{
+"n": "Fantasma de acero",
+"r": {
+"S": 30,
+"P": 20,
+"T": 20,
+"C": 30
+},
+"t": "A",
+"d": "Salís de tu nube con una lluvia de monedas, golpeás a todos y volvés a desaparecer.",
+"o": ""
+},
+{
+"n": "Juicio del Inquisidor",
+"r": {
+"Z": 20,
+"L": 20,
+"B": 30,
+"A": 30
+},
+"t": "Db",
+"d": "A los alománticos que sentís: 6 s sin metales, sin emociones y sin atium.",
+"o": ""
+},
+{
+"n": "Puño de Luthadel",
+"r": {
+"S": 20,
+"I": 20,
+"P": 40,
+"Z": 20
+},
+"t": "A",
+"d": "Un golpe al piso que levanta todo el metal y enardece a los que caen.",
+"o": ""
+},
+{
+"n": "Paz de Elend",
+"r": {
+"T": 20,
+"Z": 20,
+"L": 40,
+"C": 20
+},
+"t": "A",
+"d": "Calmás a una multitud y nadie la puede enardecer durante 30 s.",
+"o": ""
+},
+{
+"n": "Sombra del Lord",
+"r": {
+"T": 20,
+"L": 20,
+"C": 30,
+"B": 30
+},
+"t": "P",
+"d": "Ni el bronce ni el latón del Lord Legislador te encuentran ni te frenan.",
+"o": ""
+},
+{
+"n": "Cazadora de Inquisidores",
+"r": {
+"S": 20,
+"P": 20,
+"T": 30,
+"B": 30
+},
+"t": "Bf",
+"d": "15 s: un 40 % más contra alománticos, ves sus pulsos y esquivás sus monedas.",
+"o": ""
+},
+{
+"n": "Danza de Vin",
+"r": {
+"S": 30,
+"P": 30,
+"C": 20,
+"A": 20
+},
+"t": "Bf",
+"d": "8 s: esquivás todo, pegás críticos y nadie te sigue con bronce.",
+"o": ""
+},
+{
+"n": "Ancla del mundo",
+"r": {
+"S": 20,
+"I": 40,
+"P": 20,
+"T": 20
+},
+"t": "A",
+"d": "Quedás fija en el aire 6 s y tirás de todo lo que se acerque.",
+"o": ""
+},
+{
+"n": "Coro de emociones",
+"r": {
+"T": 20,
+"Z": 30,
+"L": 30,
+"B": 20
+},
+"t": "Db",
+"d": "Cada alomántico a 20 m siente a la vez miedo y furia: queda 4 s sin hacer nada.",
+"o": ""
+},
+{
+"n": "Mano invisible",
+"r": {
+"I": 30,
+"Z": 20,
+"L": 20,
+"C": 30
+},
+"t": "A",
+"d": "Movés a un NPC con hierro desde tu nube y lo hacés pelear o hablar, sin que sepa que fuiste vos.",
+"o": ""
+},
+{
+"n": "Ojo que todo ve",
+"r": {
+"T": 30,
+"C": 20,
+"B": 30,
+"A": 20
+},
+"t": "P",
+"d": "Ves todo lo que se mueve a 40 m, aunque esté dentro de una nube.",
+"o": ""
+},
+{
+"n": "Pulso de acero total",
+"r": {
+"S": 30,
+"P": 20,
+"Z": 20,
+"B": 30
+},
+"t": "A",
+"d": "Un pulso que empuja a todos los alománticos y los deja enardecidos contra vos.",
+"o": ""
+},
+{
+"n": "Última moneda",
+"r": {
+"S": 40,
+"P": 10,
+"T": 20,
+"A": 30
+},
+"t": "A",
+"d": "Una moneda que atraviesa todo y da en el punto exacto: daño enorme, recarga larga.",
+"o": ""
+},
+{
+"n": "Refugio",
+"r": {
+"P": 20,
+"L": 30,
+"C": 30,
+"B": 20
+},
+"t": "Bf",
+"d": "20 s: tu grupo es invisible para el bronce, está calmo y aguanta más.",
+"o": ""
+},
+{
+"n": "Furia del koloss",
+"r": {
+"S": 10,
+"I": 20,
+"P": 40,
+"Z": 30
+},
+"t": "Bf",
+"d": "10 s: te agrandás y tirás del metal de todo lo que golpeás.",
+"o": ""
+},
+{
+"n": "Tejido de bruma",
+"r": {
+"I": 20,
+"T": 20,
+"L": 20,
+"C": 40
+},
+"t": "A",
+"d": "Dejás 3 nubes falsas que se mueven solas: los enemigos las persiguen.",
+"o": ""
+},
+{
+"n": "Martillo del herrero",
+"r": {
+"S": 20,
+"I": 30,
+"P": 30,
+"B": 20
+},
+"t": "A",
+"d": "Arrastrás a todos los alománticos a 12 m a un punto y los golpeás con peltre.",
+"o": ""
+},
+{
+"n": "Tiempo robado",
+"r": {
+"P": 30,
+"T": 20,
+"Z": 20,
+"A": 30
+},
+"t": "Bf",
+"d": "5 s: tus enemigos dudan y se mueven lento, enardecidos y confundidos.",
+"o": ""
+},
+{
+"n": "Corona de la Superviviente",
+"r": {
+"S": 20,
+"I": 20,
+"P": 30,
+"A": 30
+},
+"t": "Bf",
+"d": "10 s quemás todo a la vez: un 25 % más en todo y la vida no te baja de 1.",
+"o": ""
+}
+]
