@@ -13,12 +13,14 @@ rama y merge).
 | Quién | Tarea | Rama | Desde |
 |---|---|---|---|
 | Lucho | — | — | — |
-| Gabi | — | — | — |
+| Gabi | G31. Generador de habilidades: diseño | `gabi/g31-generador-habilidades` | 2026-12-03 |
 
 ## Cómo trabajamos
 
 - **Lucho:** poderes, árboles de habilidades (alomancia y feruquimia), progresión y red.
-- **Gabi:** escenarios, NPC, historia y misiones, modelos y animaciones.
+- **Gabi:** escenarios, NPC, historia y misiones, modelos y animaciones. **Desde 2026-12-03 todas las tareas pendientes
+  quedan a cargo de Gabi**, también las de Lucho (L13-L21), y el foco es la alomancia: el generador de habilidades
+  (G31-G35). La feruquimia y el trabajo local sin subir quedan en espera (ver la sección de Lucho).
 - **Ramas:** cada tarea va en su propia rama que sale de `develop`: `lucho/<tarea>` o `gabi/<tarea>` (por ejemplo
   `lucho/progresion-datos`). Al terminar y probarla, se mergea a `develop`. Antes de empezar una tarea, actualizar
   `develop`.
@@ -80,20 +82,27 @@ en `SKILLS` y `LAYOUTS`, y pedido de animación para cada activa. Al terminar, e
   Listo cuando desde la sala se puede elegir cada metal y probar todos sus poderes sin salir, y los dos `aim_check`
   siguen pasando. — *verificada 2026-11-11, rama `lucho/l12-sala-pruebas` (borrada), merge `4f3a342`*
 
-### 3. Feruquimia básica
+**Desde 2026-12-03, L13 a L21 las hace Gabi** (pedido de Gabi). Conservan el número L…; las ramas van con `gabi/`.
 
-- [ ] **L13. Diseño.** Qué guarda y qué gasta cada metal (mentes de metal), qué se ve en pantalla y cómo se
+### 3. Feruquimia básica (⏸️ en espera desde 2026-12-03)
+
+La feruquimia quedó diseñada y programada en local (10 metales, 49 poderes, el oro incluido) y guardada sin subir, a
+pedido de Gabi: se retoma más adelante. El foco ahora es la alomancia (G31-G35).
+
+- [ ] ⏸️ **L13. Diseño.** Qué guarda y qué gasta cada metal (mentes de metal), qué se ve en pantalla y cómo se
   recarga. Cualquier personaje puede usarla, con los mismos puntos que la alomancia. Va en
   `docs/arbol-de-feruquimia.md`; se revisa con Gabi antes de programar.
-- [ ] **L14. Feruquimia: primeros metales** (los que salgan de L13).
-- [ ] **L15. Feruquimia: el resto de los metales.**
+- [ ] ⏸️ **L14. Feruquimia: primeros metales** (los que salgan de L13).
+- [ ] ⏸️ **L15. Feruquimia: el resto de los metales.**
 
 ### 4. Combinados
 
-- [ ] **L16. Combinados de alomancia** (dos metales, escalones 1-3). Incluye **Y19, aterrizaje de héroe** (peltre +
+- [ ] **L16. Combinados de alomancia** (dos metales, escalones 1-3; a revisar con el generador de G31, que puede
+  absorberlos). Incluye **Y19, aterrizaje de héroe** (peltre +
   empuje de acero): clip `Dive_Down_and_Land_2`, tramo del 18 % al 65 %.
-- [ ] **L17. Combinados de feruquimia.**
-- [ ] **L18. Combinados de alomancia con feruquimia, y de tres o más metales.** Diseño antes de programar.
+- [ ] ⏸️ **L17. Combinados de feruquimia.** (espera a L13-L15)
+- [ ] ⏸️ **L18. Combinados de alomancia con feruquimia, y de tres o más metales.** Diseño antes de programar. (Los
+  de tres o más metales de alomancia los cubre el generador, G31-G35.)
 
 ### 5. Después
 
@@ -155,6 +164,29 @@ en `SKILLS` y `LAYOUTS`, y pedido de animación para cada activa. Al terminar, e
 - [ ] **G11. P18 y P19.** Inquisidor y Yomen.
 - [ ] **G12. P25.** Nena skaa con textura.
 - [ ] **G13. P16.** Rugido del koloss joven (opcional).
+
+### Ahora: alomancia, generador de habilidades
+
+Un creador de habilidades por mezcla de metales. Elegís hasta 4 metales con sus porcentajes (por ejemplo 20 % hierro,
+10 % cinc y 70 % cobre) y te sugiere 3 o 4 habilidades de esa mezcla (activas, pasivas, buffs o debuffs). Al revés,
+desde cierto nivel podés buscar una habilidad y ver con qué metales y porcentajes se hace y cuánto tenés que tener
+aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
+
+- [ ] 🔄 **G31. Generador de habilidades: diseño.** Las reglas: hasta 4 metales, porcentajes que suman 100, cuánto
+  hay que tener aprendido de cada metal y desde qué nivel se abre. El catálogo de ~150 habilidades con su mezcla, su
+  tipo y qué hace. Cómo se eligen las 3 o 4 sugeridas para una mezcla, y cómo encaja con los árboles de K y con L16.
+  Va en `docs/generador-de-habilidades.md` y se revisa con Gabi antes de programar.
+  Listo cuando Gabi aprueba el documento. — *en curso: Gabi, rama `gabi/g31-generador-habilidades`, desde 2026-12-03*
+- [ ] **G32. Generador: datos y buscador.** El catálogo en código y las dos búsquedas: de una mezcla a sus
+  sugeridas, y de una habilidad a su mezcla y requisitos. Con una prueba que recorra todas las mezclas posibles y
+  verifique que cada una sugiere algo útil. (Después de G31.)
+- [ ] **G33. Generador: ventana.** Elegir hasta 4 metales y sus porcentajes, ver las sugeridas con sus requisitos y
+  aprender la elegida; o buscar una habilidad y ver cómo se hace. Lo que se aprende va a las ranuras como cualquier
+  poder. (Después de G32.)
+- [ ] **G34. Generador: programar las habilidades**, por tandas: primero las que usan efectos que ya existen,
+  después las nuevas. Cada activa con su gesto (clip real, ver `CLAUDE.md`). (Después de G32.)
+- [ ] **G35. Generador: sala de pruebas.** En la sala de poderes (Ctrl+F8), probar cualquier mezcla y cada habilidad
+  generada contra los NPC que le sirven. (Después de G33 y G34.)
 
 ### 4. NPC y animación
 
