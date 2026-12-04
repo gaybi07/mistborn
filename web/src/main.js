@@ -1,5 +1,7 @@
 // La página: arma lo que se dibuja y corre el único bucle. Cada cuadro: el reloj avanza, el mundo se mueve con su dt,
-// y se dibuja. Por ahora hay cielo, sol y un piso; lo demás se suma en las tareas siguientes (docs/migracion-web.md).
+// y se dibuja. Por ahora hay cielo, sol y el suelo de Luthadel con cámara libre; lo demás se suma en las tareas
+// siguientes (docs/migracion-web.md).
+//   ?crater        cava un cráter de prueba en la Plaza Central (C cava donde mira la cámara)
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
 //   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
@@ -11,6 +13,8 @@ import { createStats } from './stats.js';
 import { createPhysics, missing } from './physics/physics.js';
 import { createBoxes } from './demos/boxes.js';
 import { createWall } from './demos/wall.js';
+import { createTerrain } from './world/terrain.js';
+import { createFreeCam } from './freecam.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
@@ -79,6 +83,22 @@ const physics = makeDemo ? await createPhysics() : null;
 const demo = physics ? makeDemo(physics, scene, camera) : null;
 if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
 if (flags.get('demo') === 'muro') pillar.visible = false;
+
+// Sin demo, el suelo de Luthadel (W6) y la cámara libre, parada al sur de la Plaza Central mirando a Kredik Shaw.
+const terrain = makeDemo ? null : createTerrain(scene);
+const freecam = terrain && createFreeCam(camera, renderer.domElement, terrain.heightAt);
+if (terrain) {
+  floor.visible = pillar.visible = false;
+  camera.position.set(0, terrain.heightAt(0, 40) + 8, 40);
+  camera.lookAt(0, terrain.heightAt(0, -60), -60);
+  if (flags.has('crater')) terrain.dig(0, -10, 8, 4);
+  // C: un cráter donde mira la cámara (hasta 300 m)
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyC') return;
+    const p = camera.position.clone(), step = camera.getWorldDirection(new THREE.Vector3());
+    for (let i = 0; i < 300; i++, p.add(step)) if (p.y < terrain.heightAt(p.x, p.z)) return terrain.dig(p.x, p.z, 6, 3);
+  });
+}
 const lag = Number(flags.get('lag')) || 0;
 
 addEventListener('resize', () => {
@@ -94,10 +114,15 @@ function frame(real) {
   const t0 = performance.now();
   clock.tick(real);
   while (performance.now() - t0 < lag) { /* ?lag: una máquina lenta */ }
-  // (provisorio, hasta que haya jugador: la cámara gira despacio alrededor del centro)
-  const a = clock.time * 0.1;
-  camera.position.set(Math.sin(a) * 18, 6, Math.cos(a) * 18);
-  camera.lookAt(0, 1, 0);
+  if (freecam) {
+    freecam.update(clock.dt);
+    terrain.follow(camera.position);
+  } else {
+    // (las demos: la cámara gira despacio alrededor del centro)
+    const a = clock.time * 0.1;
+    camera.position.set(Math.sin(a) * 18, 6, Math.cos(a) * 18);
+    camera.lookAt(0, 1, 0);
+  }
   if (demo) { demo.update(clock.dt); demo.draw(); }
   if (clock.frame % quality.set.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
@@ -114,4 +139,4 @@ window.lab = {
   },
 };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain };
