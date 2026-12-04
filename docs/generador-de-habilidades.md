@@ -43,6 +43,14 @@ tres y 24 de cuatro. Por tipo: 63 activas, 46 pasivas, 33 buffs y 20 debuffs. Se
 La tabla la escribe `tools/generador/catalogo.py` (que además chequea las reglas); para cambiar una habilidad, se
 edita ahí y se corre `python tools/generador/catalogo.py escribir`.
 
+## En el código (G32)
+
+- `scripts/progression/mix_catalog.gd` (`MixCatalog.SKILLS`): el catálogo; lo escribe `catalogo.py escribir`.
+- `scripts/progression/skill_mixer.gd` (`SkillMixer`): `mix_error` (si una mezcla sirve), `suggest` (las 3 o 4 de una
+  mezcla), `moves` (qué mover para llegar a una receta), `requirements` y `missing` (qué pide y qué te falta), `cost`,
+  `unlocked` y `unlock_missing` (la apertura).
+- `tools/generador/mix_check.gd`: recorre las 12.344 mezclas y chequea las reglas.
+
 ## Para decidir
 
 - ¿Faltan debuffs? Hoy son 20 (la idea era ~25).

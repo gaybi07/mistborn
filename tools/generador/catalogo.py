@@ -224,3 +224,22 @@ if len(sys.argv) > 1 and sys.argv[1] == "escribir":
     text = text[:text.index(mark)] if mark in text else text
     open(doc, "w", encoding="utf-8").write(text + "\n".join(rows) + "\n")
     print("escrito", doc)
+    # El catálogo para el juego (G32): scripts/progression/mix_catalog.gd, lo lee SkillMixer.
+    GD = {"S": "steel", "I": "iron", "P": "pewter", "T": "tin", "Z": "zinc", "L": "brass", "C": "copper", "B": "bronze", "A": "atium"}
+    import unicodedata, re
+    def slug(n):
+        n = unicodedata.normalize("NFD", n.lower()).encode("ascii", "ignore").decode()
+        return "mix_" + re.sub(r"[^a-z0-9]+", "_", n).strip("_")
+    ids = [slug(n) for n, *_ in C]
+    assert len(set(ids)) == len(ids), "ids repetidos"
+    lines = ["class_name MixCatalog", "## Las habilidades del generador (G31, docs/generador-de-habilidades.md). Lo escribe tools/generador/catalogo.py:",
+             "## no editar a mano. kind: A activa, P pasiva, Bf buff, Db debuff. recipe: metal -> porcentaje.", "", "const SKILLS := ["]
+    for (n, rec, t, d, o), i in zip(C, ids):
+        rr = ", ".join(f'&"{GD[k]}": {v}' for k, v in sorted(r(rec).items(), key=lambda kv: ORDER.index(kv[0])))
+        nd = d.replace('"', '\\"')
+        lines.append(f'	{{"id": &"{i}", "name": "{n}", "recipe": {{{rr}}}, "kind": "{t}", "l16": {str(bool(o)).lower()},')
+        lines.append(f'			"desc": "{nd}"}},')
+    lines.append("]")
+    gd = os.path.join(here, "..", "..", "scripts", "progression", "mix_catalog.gd")
+    open(gd, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+    print("escrito", gd)
