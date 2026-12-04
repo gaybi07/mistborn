@@ -1,12 +1,16 @@
 // La página: arma lo que se dibuja y corre el único bucle. Cada cuadro: el reloj avanza, el mundo se mueve con su dt,
-// y se dibuja. Por ahora (W1) hay cielo, sol y un piso; lo demás se suma en las tareas siguientes (docs/migracion-web.md).
+// y se dibuja. Por ahora hay cielo, sol y un piso; lo demás se suma en las tareas siguientes (docs/migracion-web.md).
+//   ?lag=ms   gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';
+import { createQuality } from './quality.js';
+import { createStats } from './stats.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -30,11 +34,30 @@ scene.add(new THREE.Mesh(
 
 const sun = new THREE.DirectionalLight(0xffd2a8, 2.2);
 sun.position.set(40, 60, 20);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 200 });
 scene.add(sun, new THREE.HemisphereLight(0x8a8078, 0x3a3028, 1.2));
 
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
 floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
 scene.add(floor);
+// (provisorio: algo que tire sombra, hasta que haya ciudad)
+const pillar = new THREE.Mesh(new THREE.BoxGeometry(2, 8, 2), new THREE.MeshLambertMaterial({ color: 0x8a7a68 }));
+pillar.position.y = 4;
+pillar.castShadow = true;
+scene.add(pillar);
+
+const quality = createQuality();
+quality.onChange((set) => {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, set.ratio) * set.scale);
+  sun.shadow.mapSize.set(set.shadow, set.shadow);
+  sun.shadow.map?.dispose();
+  sun.shadow.map = null;
+  renderer.shadowMap.needsUpdate = true;
+});
+const stats = createStats(renderer, quality);
+const lag = Number(flags.get('lag')) || 0;
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -46,15 +69,20 @@ const clock = createClock();
 
 /** Un cuadro: el mundo avanza `clock.dt` y se dibuja. */
 function frame(real) {
+  const t0 = performance.now();
   clock.tick(real);
+  while (performance.now() - t0 < lag) { /* ?lag: una máquina lenta */ }
   // (provisorio, hasta que haya jugador: la cámara gira despacio alrededor del centro)
   const a = clock.time * 0.1;
   camera.position.set(Math.sin(a) * 18, 6, Math.cos(a) * 18);
   camera.lookAt(0, 1, 0);
+  if (clock.frame % quality.set.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
+  stats(clock.real, performance.now() - t0);
+  if (real == null) quality.sample(clock.real * 1000);
 }
 
 // ?capture: nadie mueve el reloj salvo window.lab.step, así una captura sale igual siempre.
 window.lab = { step: (dt = 1 / 60, n = 1) => { for (let i = 0; i < n; i++) frame(dt); } };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality };
