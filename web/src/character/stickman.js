@@ -9,9 +9,14 @@
 //     dónde están los pies) y se doblan más corriendo.
 //   - Saltar y caer: en el aire las piernas se recogen subiendo y se estiran bajando, los brazos se abren; al tocar
 //     el piso un resorte agacha el cuerpo según lo fuerte de la caída.
+//   - Agachado: la cadera baja y el torso se inclina; las piernas siguen dando pasos de verdad, más cortos.
+//   - Voltereta: el cuerpo se hace un ovillo (una pose fija, alrededor de un centro a la altura de la espalda) que
+//     gira una vuelta entera hacia adelante mientras avanza; entra y sale mezclándose con la pose de andar.
+//   - Dash: el cuerpo se tira adelante y los brazos van atrás.
 // Lo que cambia (velocidad, inclinación, brazos, agachada) pasa por resortes: no hay mezclas que se corten.
 //   const man = createStickman({ height });  scene.add(man.object);
-//   cada cuadro: man.update(dt, { position, velocity, onFloor })   (position: el punto del piso bajo el cuerpo)
+//   cada cuadro: man.update(dt, { position, velocity, onFloor, crouch, roll, dash })   (position: el punto del piso
+//   bajo el cuerpo; crouch: si va agachado; roll: cuánto lleva de la voltereta, 0 a 1, o null; dash: 1 a 0)
 import * as THREE from 'three';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -45,7 +50,11 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
   // estado
   const body = new THREE.Vector3(), fwd = new THREE.Vector3(0, 0, 1), right = new THREE.Vector3(-1, 0, 0);
   let drop = 0, dropV = 0, airLead = 0, time = 0, heading = 0, speed = 0, phase = 0, wasOnFloor = true, lastVy = 0, prevSpeed = 0;
-  let lean = 0, crouch = 0, crouchV = 0, air = 0, run = 0, gait = 0;
+  let lean = 0, crouch = 0, crouchV = 0, air = 0, run = 0, gait = 0, low = 0, dashing = 0, rolling = null;
+  // el ovillo de la voltereta, respecto de su centro: [adelante, arriba] en fracciones del alto (más el costado de cada lado)
+  const TUCK = { pelvis: [-0.05, -0.09], chest: [0.08, 0.1], neck: [0.12, 0.13], head: [0.17, 0.1], knee: [0.15, 0.02],
+    ankle: [-0.04, -0.17], toe: [0.03, -0.21], elbow: [0.17, -0.03], hand: [0.15, -0.13] };
+  const TUCK_R = 0.24;   // (radio del ovillo: el centro va a esta altura y rueda sin patinar)
   const arm = [{ swing: 0, out: 0.12, bend: 0.3 }, { swing: 0, out: 0.12, bend: 0.3 }];
   // pies: dónde está el tobillo proyectado al piso; si apoya; si está en el aire, de dónde salió y cuánto lleva
   const feet = [0, 1].map((i) => ({ side: i ? -1 : 1, pos: new THREE.Vector3(), planted: true, from: new THREE.Vector3(),
@@ -79,7 +88,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     f.pos.y = THREE.MathUtils.lerp(f.from.y, f.goal.y, k) + Math.sin(Math.PI * s) * lift;
   }
 
-  function update(dt, { position, velocity, onFloor }) {
+  function update(dt, { position, velocity, onFloor, crouch: crouched = false, roll = null, dash = 0 }) {
     time += dt;
     body.copy(position);
     const vx = velocity.x, vz = velocity.z, flat = Math.hypot(vx, vz);
@@ -100,6 +109,8 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     run = approach(run, THREE.MathUtils.smoothstep(speed, 2.2, 3.6), 6, dt);
     gait = approach(gait, speed > 0.25 ? 1 : 0, 8, dt);
     air = approach(air, onFloor ? 0 : 1, onFloor ? 14 : 9, dt);
+    low = approach(low, crouched ? 1 : 0, 9, dt);
+    dashing = approach(dashing, dash > 0 ? 1 : 0, dash > 0 ? 20 : 6, dt);
 
     // aterrizar: el resorte de la agachada recibe la caída; despegar: se estira un poco
     if (onFloor && !wasOnFloor) {
@@ -126,7 +137,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
 
     // el ciclo de los pasos
     // el ciclo va con la velocidad de verdad (la suavizada se atrasa y, al acelerar de golpe, los pies quedaban atrás)
-    const step = Math.min(h * (0.22 + 0.13 * flat), 1.2 * h), stride = 2 * step;
+    const step = Math.min(h * (0.22 + 0.13 * flat) * (1 - 0.3 * low), 1.2 * h), stride = 2 * step;
     const duty = THREE.MathUtils.lerp(0.62, 0.3, run);
     const lift = THREE.MathUtils.lerp(0.07, 0.2, run) * h;
     if (onFloor && speed > 0.25) {
@@ -196,7 +207,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     // la cadera: sube sobre el pie al caminar, baja sobre él al correr; nunca más alta de lo que alcanzan las piernas
     const mid = Math.cos(4 * Math.PI * (phase - (1 - duty / 2)));
     const bob = gait * (1 - air) * (THREE.MathUtils.lerp(0.012, -0.03, run) * h * mid);
-    const pelvisY = body.y + ANKLE + LEG * THREE.MathUtils.lerp(0.965, 0.93, run) + bob - crouch
+    const pelvisY = body.y + ANKLE + LEG * THREE.MathUtils.lerp(0.965, 0.93, run) * (1 - 0.32 * low) + bob - crouch
       + Math.sin(time * 1.6) * 0.003 * h * (1 - gait);
     J.pelvis.copy(body).addScaledVector(right, gait * (1 - run) * 0.012 * h * Math.sin(2 * Math.PI * phase));
     J.pelvis.y = pelvisY;
@@ -222,7 +233,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     J.pelvis.y -= drop; J.hipL.y -= drop; J.hipR.y -= drop;
 
     // el torso: se inclina con la velocidad, al acelerar y al agacharse
-    lean = approach(lean, THREE.MathUtils.clamp(0.04 + 0.035 * speed + THREE.MathUtils.clamp(accel, -6, 6) * 0.02 + crouch / h * 1.2 - air * 0.05, -0.2, 0.45), 8, dt);
+    lean = approach(lean, THREE.MathUtils.clamp(0.04 + 0.035 * speed + THREE.MathUtils.clamp(accel, -6, 6) * 0.02 + crouch / h * 1.2 - air * 0.05 + 0.4 * low + 0.7 * dashing, -0.2, 1.1), 8, dt);
     const spine = tmp.copy(UP).applyAxisAngle(right, -lean);
     J.chest.copy(J.pelvis).addScaledVector(spine, SPINE);
     J.neck.copy(J.chest).addScaledVector(spine.lerp(UP, 0.5).normalize(), NECK);
@@ -254,7 +265,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
       const s = i ? 'R' : 'L', a = arm[i], other = feet[1 - i];
       const legAhead = THREE.MathUtils.clamp(tmp.subVectors(other.pos, body).dot(fwd) / Math.max(step * 0.5, 0.2 * h), -1, 1);
       const swingAmp = THREE.MathUtils.lerp(0.35, 0.9, run) * gait;
-      a.swing = approach(a.swing, legAhead * swingAmp * (1 - air) + air * 0.5, 14, dt);
+      a.swing = approach(a.swing, (legAhead * swingAmp * (1 - air) + air * 0.5 + 0.4 * low) * (1 - dashing) - 1.1 * dashing, 14, dt);
       a.out = approach(a.out, 0.1 + air * 0.9 + crouch / h * 1.5, 10, dt);
       a.bend = approach(a.bend, THREE.MathUtils.lerp(0.25 + 0.25 * gait, 1.55, run * gait) * (1 - air) + air * 0.7, 10, dt);
       const sh = J[`shoulder${s}`].copy(J.chest).addScaledVector(shoulderAxis, -side(i) * SHOULDER_W).addScaledVector(UP, -0.025 * h);
@@ -266,7 +277,33 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
       J[`hand${s}`].copy(J[`elbow${s}`]).addScaledVector(dirF, FORE);
     }
 
+    if (roll != null || rolling != null) tuck(roll);
     draw();
+  }
+
+  /** La voltereta: el ovillo girando alrededor de su centro, mezclado con la pose de andar al entrar y al salir. */
+  const tc = new THREE.Vector3(), tv = new THREE.Vector3();
+  function tuck(roll) {
+    if (roll == null) { rolling = null; return; }
+    rolling = roll;
+    const w = smooth(THREE.MathUtils.clamp(roll / 0.2, 0, 1)) * (1 - smooth(THREE.MathUtils.clamp((roll - 0.75) / 0.25, 0, 1)));
+    const turn = smooth(THREE.MathUtils.clamp((roll - 0.1) / 0.75, 0, 1)) * Math.PI * 2;
+    tc.copy(body).addScaledVector(UP, TUCK_R * h);
+    const put = (name, [f, u], sideW = 0) => {
+      tv.copy(fwd).multiplyScalar(f * h).addScaledVector(UP, u * h).applyAxisAngle(right, -turn).addScaledVector(right, sideW).add(tc);
+      J[name].lerp(tv, w);
+    };
+    put('pelvis', TUCK.pelvis); put('chest', TUCK.chest); put('neck', TUCK.neck); put('head', TUCK.head);
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 'R' : 'L', sd = -side(i);
+      put(`hip${s}`, TUCK.pelvis, sd * HIP_W);
+      put(`knee${s}`, TUCK.knee, sd * 0.06 * h);
+      put(`ankle${s}`, TUCK.ankle, sd * 0.05 * h);
+      put(`toe${s}`, TUCK.toe, sd * 0.05 * h);
+      put(`shoulder${s}`, TUCK.chest, sd * SHOULDER_W);
+      put(`elbow${s}`, TUCK.elbow, sd * 0.13 * h);
+      put(`hand${s}`, TUCK.hand, sd * 0.08 * h);
+    }
   }
 
   function draw() {
@@ -293,6 +330,9 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     toe: 0.018 * h,   // la punta (su articulación) sobre el piso
     update,
     /** En qué anda (para medir): quieto, caminar, correr o aire. */
-    get state() { return air > 0.5 ? 'aire' : speed < 0.25 ? 'quieto' : run > 0.5 ? 'correr' : 'caminar'; },
+    get state() {
+      return rolling != null ? 'rodar' : dashing > 0.5 ? 'dash' : air > 0.5 ? 'aire' : low > 0.5 ? 'agachado'
+        : speed < 0.25 ? 'quieto' : run > 0.5 ? 'correr' : 'caminar';
+    },
   };
 }

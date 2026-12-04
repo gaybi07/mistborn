@@ -17,9 +17,9 @@ import { openLab, outDir } from './lab.mjs';
 
 const FPS = 60, BONES = ['Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Hips'];
 /** Tramos parejos del recorrido (s) para los pies: [nombre, desde, hasta]. */
-const STEADY = [['quieto', 0.5, 2], ['caminar', 3.2, 5], ['correr', 6, 8], ['correr de nuevo', 9.6, 11], ['caminar de nuevo', 12, 14], ['quieto de nuevo', 15, 16]];
+const STEADY = [['quieto', 0.5, 2], ['caminar', 3.2, 5], ['correr', 6, 8], ['correr de nuevo', 9.6, 11], ['caminar de nuevo', 12, 14], ['quieto de nuevo', 15, 16], ['agachado', 20.3, 22.4]];
 /** Filas de la hoja: [nombre, desde, hasta]; 8 cuadros cada una. */
-const SHEET = [['quieto a caminar', 1.9, 2.6], ['caminar a correr', 4.9, 5.6], ['salto corriendo', 7.95, 9.3], ['correr a caminar', 10.95, 11.6], ['caminar a quieto', 13.9, 14.6], ['salto parado', 15.95, 17.7]];
+const SHEET = [['quieto a caminar', 1.9, 2.6], ['caminar a correr', 4.9, 5.6], ['salto corriendo', 7.95, 9.3], ['correr a caminar', 10.95, 11.6], ['caminar a quieto', 13.9, 14.6], ['salto parado', 15.95, 17.7], ['agacharse y andar', 18.4, 20.2], ['rodar', 26.45, 27.4], ['dash', 28.7, 29.9]];
 const PER_ROW = 8, TILE = [200, 300];
 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] ?? 0; };
@@ -80,11 +80,12 @@ export async function animCheck() {
 
     // la cadera: respecto de su altura parado (el primer cuadro)
     const stand = frames[0].bones.Hips[1] - frames[0].body[1];
-    let landedAt = -1;
+    let landedAt = -1, lowAt = -1;   // (agachado o rodando la cadera baja a propósito)
     const lows = [];
     frames.forEach((fr, i) => {
       if (i && fr.onFloor && !frames[i - 1].onFloor) landedAt = fr.t;
-      if (!fr.onFloor || fr.t - landedAt < 0.6) return;
+      if (fr.low) lowAt = fr.t;
+      if (!fr.onFloor || fr.t - landedAt < 0.6 || fr.t - lowAt < 0.6) return;
       const k = (fr.bones.Hips[1] - fr.body[1]) / stand;
       if (k < 0.8) lows.push({ t: +fr.t.toFixed(2), state: fr.state, k: +k.toFixed(2) });
     });

@@ -153,7 +153,7 @@ Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión
 | ✅ W12 | Vin con su tabla de clips generada de `hero_clips.gd` y mezclas de 0,08–0,16 s al entrar y 0,3 s al salir | Quieto, caminar, correr y saltar se mezclan bien | M |
 | ✅ W12b | Monigote con animación procedural: pasos que se clavan en el piso, IK de piernas y brazos, resortes (reemplaza W11 y W12) | `anim-check`: sin saltos de pose, el pie apoyado no patina, la cadera no se hunde | M |
 | ✅ W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`). Hecho con el monigote en un patio de prueba (`world/yard.js`); `tools/move-check.mjs` lo maneja contra pared, columnas, escalera, rampa y cajas | El monigote camina sin atravesar nada (adentro 0 cm) | M |
-| ⬜ W14a | Rodar, *dash* y agacharse | Cada uno con su clip y su prueba | M |
+| ✅ W14a | Rodar, *dash* y agacharse. Con el monigote: ovillo que gira (voltereta), cadera baja (agachado) y cuerpo tirado adelante (dash); Q rueda (en el aire, dash), C o Alt agacha. Paso al costado, para después | Cada uno con su pose y su prueba (`anim-check`, `move-check`: viga a 1,25 m) | M |
 | ⬜ W14b | Agarrarse a bordes, nadar y deslizarse | Cada uno con su clip y su prueba | M |
 | ⬜ W15 | Versión web de `feet_check`, `saltos` y `strike_check` | Los tres dan valores en Vin | M |
 

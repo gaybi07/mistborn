@@ -3,7 +3,11 @@
 // son los de scripts/player/player.gd: arranque caminando que pasa a correr, aceleración en el suelo y en el aire,
 // saltos con altura y distancia según la velocidad, y pendientes de más de 45° que no sostienen.
 //   const ctl = createController({ heightAt, meshes, start });
-//   ctl.update(dt, { x, y, jump, walk }, yaw)   (x: derecha, y: adelante, respecto de la cámara)
+//   ctl.update(dt, { x, y, jump, walk, crouch, roll }, yaw)   (x: derecha, y: adelante, respecto de la cámara;
+//     jump, crouch y roll son pulsaciones: se consumen)
+// Agacharse (crouch alterna): la cápsula baja a CROUCH_HEIGHT y anda a CROUCH_SPEED; no se para si no hay lugar.
+// Rodar (roll en el piso): ROLL_TIME s a ROLL_SPEED hacia donde pulsas (o adelante), con la cápsula a ROLL_HEIGHT.
+// En el aire, roll es un dash: un empujón de DASH_TIME s, uno por salto; y si tocas el piso enseguida, rueda.
 //   ctl.position (los pies), ctl.velocity, ctl.onFloor, ctl.groundAt(x, z), ctl.cast(origen, dirección, largo)
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
@@ -16,6 +20,9 @@ const GROUND_ACCEL = 45, AIR_ACCEL = 8;
 const JUMP_HEIGHT = [1.0, 1.5], JUMP_DIST = [2.0, 3.0];   // parado y corriendo
 const FLOOR = Math.cos(THREE.MathUtils.degToRad(45));      // floor_max_angle
 const SUBSTEP = 1 / 240;   // (a 15 m/s de caída son 6 cm por paso: no cruza una pared de 30 cm)
+const CROUCH_HEIGHT = 1.15, CROUCH_SPEED = 0.2 * RUN;         // CROUCH_SPEED de player.gd
+const ROLL_HEIGHT = 0.9, ROLL_SPEED = 7.5, ROLL_TIME = 0.75;   // roll_speed, roll_duration
+const DASH_SPEED = 8, DASH_TIME = 0.22, ROLL_BUFFER = 0.35;    // air_dash_speed, DASH_TIME, _roll_buffer
 const SNAP = 0.3;          // bajando un escalón o una loma, sigue pegado al suelo si está a menos de esto
 const STEP_UP = 0.35;      // sube solo un escalón de hasta esto; más alto hay que saltar
 
@@ -41,6 +48,8 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
   const lowAt = new THREE.Vector3();   // y dónde está
   let airT = 1;   // (s) desde que tocó piso por última vez
   let onFloor = false, walkT = 0, stillT = 0, hcap = WALK;
+  let tall = HEIGHT, crouched = false, rollT = 0, rollCd = 0, rollBuffer = 0, dashT = 0, airUsed = false;
+  const facing = new THREE.Vector3(0, 0, -1), rollDir = new THREE.Vector3(), dashDir = new THREE.Vector3();
 
   /** Normal del terreno en (x, z), por diferencias. */
   function terrainNormal(x, z, out) {
@@ -65,7 +74,7 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
     lowContact = Infinity;
     if (!bvh) return push;
     seg.start.copy(position).y += RADIUS;
-    seg.end.copy(position).y += HEIGHT - RADIUS;
+    seg.end.copy(position).y += tall - RADIUS;
     before.copy(seg.start);
     bvh.shapecast({
       intersectsBounds: (b) => {
@@ -163,6 +172,29 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
     return hit ? Math.max(g, hit.point.y) : g;
   }
 
+  /** ¿Cabe parado (o de `h` m de alto) donde está? */
+  function fits(h) {
+    const was = tall;
+    tall = h;
+    const deep = api.inside();
+    tall = was;
+    return deep < 0.01;
+  }
+
+  /** La altura de la cápsula según lo que hace; si al volver a pararse no hay lugar, queda agachado. */
+  function setTall() {
+    const want = rollT > 0 ? ROLL_HEIGHT : crouched ? CROUCH_HEIGHT : HEIGHT;
+    if (want > tall && !fits(want)) { crouched = true; tall = Math.max(tall, fits(CROUCH_HEIGHT) ? CROUCH_HEIGHT : tall); return; }
+    tall = want;
+  }
+
+  function startRoll(move) {
+    rollDir.copy(move.lengthSq() > 0.01 ? move : facing).setY(0).normalize();
+    rollT = ROLL_TIME;
+    rollCd = ROLL_TIME + 0.15;
+    crouched = false;
+  }
+
   /** player.gd _walk_limit: arranca caminando (WALK) y a los WALK_START s pasa a correr en TROT_RAMP s. */
   function walkLimit(dt, moving, walk) {
     if (moving && onFloor) { stillT = 0; walkT += dt; } else if (onFloor && (stillT += dt) > WALK_RESET) walkT = 0;
@@ -185,36 +217,70 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
   }
 
   const move = new THREE.Vector3(), target = new THREE.Vector3();
-  return {
+  const api = {
     position, velocity, groundAt, cast,
     get onFloor() { return onFloor; },
+    get crouched() { return crouched; },
+    /** Cuánto lleva de la voltereta (0 a 1), o null si no rueda. */
+    get roll() { return rollT > 0 ? 1 - rollT / ROLL_TIME : null; },
+    /** El dash: 1 al empezar, baja a 0. */
+    get dash() { return dashT > 0 ? dashT / DASH_TIME : 0; },
+    get height() { return tall; },
     update(dt, input, yaw) {
       // (adelante de la cámara es -z girado por yaw)
       move.set(input.x * Math.cos(yaw) - input.y * Math.sin(yaw), 0, -input.x * Math.sin(yaw) - input.y * Math.cos(yaw));
       if (move.lengthSq() > 1) move.normalize();
-      const limit = walkLimit(dt, move.lengthSq() > 0.01, input.walk);
-      if (onFloor) {
+      let limit = walkLimit(dt, move.lengthSq() > 0.01, input.walk);
+      rollCd -= dt; rollBuffer -= dt;
+      if (input.crouch && rollT <= 0) crouched = !crouched;
+      if (crouched) limit = Math.min(limit, CROUCH_SPEED);
+      if (input.roll && rollCd <= 0) {
+        if (onFloor) startRoll(move);
+        else {
+          rollBuffer = ROLL_BUFFER;
+          if (!airUsed) { airUsed = true; dashDir.copy(move.lengthSq() > 0.01 ? move : facing).normalize(); dashT = DASH_TIME; rollCd = 0.3; }
+        }
+      }
+      if (onFloor) { airUsed = false; if (rollBuffer > 0 && rollT <= 0) { rollBuffer = 0; startRoll(move); } }
+      if (dashT > 0) {
+        // player.gd: acelera fuerte al principio y se suaviza; la gravedad pesa un tercio y no deja caer
+        const k = dashT / DASH_TIME;
+        dashT -= dt;
+        velocity.x += dashDir.x * DASH_SPEED * 2 * k * dt / DASH_TIME;
+        velocity.z += dashDir.z * DASH_SPEED * 2 * k * dt / DASH_TIME;
+        velocity.y = THREE.MathUtils.lerp(velocity.y, Math.max(velocity.y, 1), Math.min(10 * dt, 1)) + GRAVITY * 0.65 * dt;
+        hcap = Math.max(hcap, Math.hypot(velocity.x, velocity.z));
+      }
+      if (rollT > 0) {
+        rollT -= dt;
+        if (onFloor) { velocity.x = rollDir.x * ROLL_SPEED; velocity.z = rollDir.z * ROLL_SPEED; }
+        hcap = Math.max(hcap, ROLL_SPEED);
+        if (input.jump && onFloor) { rollT = 0; jump(move); }
+      } else if (onFloor) {
         target.copy(move).multiplyScalar(limit);
         const dx = target.x - velocity.x, dz = target.z - velocity.z, d = Math.hypot(dx, dz), a = GROUND_ACCEL * dt;
         if (d <= a) { velocity.x = target.x; velocity.z = target.z; } else { velocity.x += dx / d * a; velocity.z += dz / d * a; }
         hcap = Math.max(WALK, Math.hypot(velocity.x, velocity.z));
-        if (input.jump) jump(move);
+        if (input.jump) { if (crouched && fits(HEIGHT)) crouched = false; jump(move); }
       } else {
         velocity.x += move.x * AIR_ACCEL * dt;
         velocity.z += move.z * AIR_ACCEL * dt;
         const s = Math.hypot(velocity.x, velocity.z);
         if (s > hcap) { velocity.x *= hcap / s; velocity.z *= hcap / s; }
       }
-      input.jump = false;
+      input.jump = input.crouch = input.roll = false;
+      setTall();
       const k = Math.max(1, Math.ceil(dt / SUBSTEP));
       for (let i = 0; i < k; i++) step(dt / k);
+      const fl = Math.hypot(velocity.x, velocity.z);
+      if (fl > 0.3) facing.set(velocity.x / fl, 0, velocity.z / fl);
     },
     /** ¿La cápsula está metida en alguna malla? (para el chequeo: la profundidad máxima en m) */
     inside() {
       let worst = 0;
       if (!bvh) return 0;
       seg.start.copy(position).y += RADIUS;
-      seg.end.copy(position).y += HEIGHT - RADIUS;
+      seg.end.copy(position).y += tall - RADIUS;
       bvh.shapecast({
         intersectsBounds: (b) => {
           box.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
@@ -226,4 +292,6 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
       return worst;
     },
   };
+  facing.set(0, 0, -1);
+  return api;
 }

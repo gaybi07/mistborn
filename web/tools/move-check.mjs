@@ -16,6 +16,16 @@ const RUNS = [
   { name: 'salto parado', from: [0, 44], drive: [[0.05, { jump: true }], [1.5, {}]], expect: (r) => Math.abs(r.maxUp - 1) < 0.08 },
   { name: 'salto corriendo', from: [0, 50], drive: [[1.5, { y: 1 }], [0.05, { y: 1, jump: true }], [1.5, { y: 1 }]],
     expect: (r) => Math.abs(r.maxUp - 1.5) < 0.1 },
+  // W14a: la viga está a 1,25 m en z = 36, entre x = -10,7 y -7,3
+  { name: 'viga parado', from: [-9, 39], drive: [[2, { y: 1 }]], expect: (r) => r.end.z > 36.4 },
+  { name: 'viga agachado', from: [-9, 39], drive: [[0.05, { crouch: true }], [4, { y: 1 }]],
+    expect: (r) => r.end.z < 35 && r.speed <= 1.25 },
+  { name: 'pararse bajo la viga', from: [-9, 37.5], drive: [[0.05, { crouch: true }], [1.4, { y: 1 }], [0.05, { crouch: true }], [0.5, {}]],
+    expect: (r) => r.crouched && r.height < 1.2 },
+  { name: 'rodar', from: [0, 50], drive: [[0.05, { roll: true }], [1, {}]], expect: (r) => Math.abs(50 - r.end.z - 6.2) < 0.4 },   // (5,6 m rodando y 0,6 frenando)
+  { name: 'rodar bajo la viga', from: [-9, 40], drive: [[0.05, { y: 1, roll: true }], [1, { y: 1 }]], expect: (r) => r.end.z < 35.6 },
+  { name: 'dash', from: [0, 50], drive: [[0.05, { jump: true }], [0.2, {}], [0.05, { y: 1, roll: true }], [1.5, {}]],
+    expect: (r) => r.end.z < 48.5 && r.dashes === 1 },
   { name: 'al azar', from: [0, 40], random: 30, expect: () => true },
 ];
 
@@ -33,17 +43,23 @@ export async function moveCheck() {
         let inside = 0, maxUp = 0, seed = 7;
         const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
         const legs = run.drive ?? Array.from({ length: run.random * 2 }, () => [0.5,
-          { x: Math.round(rand() * 2 - 1), y: Math.round(rand() * 2 - 1), jump: rand() < 0.3, walk: rand() < 0.2 }]);
+          { x: Math.round(rand() * 2 - 1), y: Math.round(rand() * 2 - 1), jump: rand() < 0.3, walk: rand() < 0.2,
+            crouch: rand() < 0.15, roll: rand() < 0.2 }]);
+        let speed = 0, dashes = 0, dashing = false;
         for (const [secs, input] of legs) {
-          p.drive = { x: 0, y: 0, jump: false, walk: false, ...input };
+          p.drive = { x: 0, y: 0, jump: false, walk: false, crouch: false, roll: false, ...input };
           for (let i = 0; i < Math.round(secs * 60); i++) {
             await window.lab.step(1 / 60, 1);
             inside = Math.max(inside, p.ctl.inside());
+            if (p.ctl.onFloor && p.ctl.roll == null) speed = Math.max(speed, Math.hypot(p.ctl.velocity.x, p.ctl.velocity.z) * (p.ctl.crouched ? 1 : 0));
+            if (p.ctl.dash > 0 && !dashing) dashes++;
+            dashing = p.ctl.dash > 0;
             maxUp = Math.max(maxUp, p.ctl.position.y - terrain.heightAt(p.ctl.position.x, p.ctl.position.z));
           }
         }
         const e = p.ctl.position;
-        return { name: run.name, inside, maxUp, end: { x: e.x, y: e.y, z: e.z }, endUp: e.y - terrain.heightAt(e.x, e.z) };
+        return { name: run.name, inside, maxUp, end: { x: e.x, y: e.y, z: e.z }, endUp: e.y - terrain.heightAt(e.x, e.z),
+          speed, dashes, crouched: p.ctl.crouched, height: p.ctl.height };
       }, { run: { ...run, expect: undefined } });
       r.pass = r.inside <= MAX_INSIDE && run.expect(r);
       ok &&= r.pass;

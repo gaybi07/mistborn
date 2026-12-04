@@ -1,5 +1,5 @@
 // Un patio de prueba para el controlador (W13), hasta que haya ciudad: una pared, columnas, una escalera, una rampa,
-// cajas para saltar y un muro alto con un hueco. Todo apoyado en el terreno y hundido un poco para cubrir la pendiente.
+// cajas para saltar, un muro alto con un hueco y una viga baja. Todo apoyado en el terreno y hundido un poco para cubrir la pendiente.
 // Devuelve las mallas, para que el jugador no las atraviese.
 import * as THREE from 'three';
 import { createPaint, MAT } from '../paint.js';
@@ -11,15 +11,15 @@ export function createYard(scene, heightAt, [cx, cz]) {
   const material = createPaint({ vertexColors: true });
 
   /** Una caja de w×h×d con la base a `y` m sobre el suelo en (x, z) del patio, girada `ry` y `rx`. */
-  function box(w, h, d, mat, x, z, { y = 0, ry = 0, rx = 0, color = 0xffffff } = {}) {
-    const g = new THREE.BoxGeometry(w, h + SINK, d);
+  function box(w, h, d, mat, x, z, { y = 0, ry = 0, rx = 0, color = 0xffffff, sink = SINK } = {}) {
+    const g = new THREE.BoxGeometry(w, h + sink, d);
     const n = g.attributes.position.count;
     g.setAttribute('aMat', new THREE.Float32BufferAttribute(new Float32Array(n).fill(mat), 1));
     const c = new THREE.Color(color);
     g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
     const m = new THREE.Mesh(g, material);
     const gx = cx + x, gz = cz + z;
-    m.position.set(gx, heightAt(gx, gz) + y + (h - SINK) / 2, gz);
+    m.position.set(gx, heightAt(gx, gz) + y + (h - sink) / 2, gz);
     m.rotation.set(rx, ry, 0, 'YXZ');
     m.castShadow = m.receiveShadow = true;
     scene.add(m);
@@ -38,5 +38,8 @@ export function createYard(scene, heightAt, [cx, cz]) {
   box(1, 1, 1, MAT.WOOD, -4, 4.5, { ry: 0.4, color: 0xb8a48a });
   box(4, 3, 0.5, MAT.STONE, -6, -6, { ry: 0.3 });                     // muro alto, con un hueco de 1,2 m...
   box(4, 3, 0.5, MAT.STONE, -0.8, -7.6, { ry: 0.3 });                 // ...entre las dos mitades
+  box(3.4, 0.4, 0.4, MAT.WOOD, -9, 2, { y: 1.25, sink: 0 });       // una viga a 1,25 m: se pasa agachado o rodando
+  box(0.3, 1.25, 0.4, MAT.WOOD, -10.85, 2);
+  box(0.3, 1.25, 0.4, MAT.WOOD, -7.15, 2);
   return meshes;
 }

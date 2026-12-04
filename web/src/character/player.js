@@ -1,9 +1,9 @@
 // El jugador: el monigote (stickman.js) llevado por la cápsula (controller.js), con la cámara en tercera persona de
 // player.gd: sobre el hombro derecho, a 3,8 m, que se acerca si algo se interpone y vuelve despacio.
 // Clic en la pantalla para mirar con el mouse (Esc suelta). WASD o flechas: andar (arranca caminando y a los 0,6 s
-// corre); Shift: solo caminar; Espacio: saltar.
+// corre); Shift: solo caminar; Espacio: saltar; C o Alt: agacharse (alterna); Q: rodar (en el aire, dash).
 //   const player = createPlayer({ scene, camera, canvas, heightAt, meshes, start, yaw });  cada cuadro: player.update(dt)
-//   player.drive = { x, y, jump, walk }   maneja sin teclado (los chequeos); null vuelve al teclado
+//   player.drive = { x, y, jump, walk, crouch, roll }   maneja sin teclado (los chequeos); null vuelve al teclado
 import * as THREE from 'three';
 import { createStickman } from './stickman.js';
 import { createController, HEIGHT } from './controller.js';
@@ -21,14 +21,21 @@ export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], sta
   camera.updateProjectionMatrix();
 
   const look = new THREE.Euler(-0.25, yaw, 0, 'YXZ');
-  const keys = new Set(), keyInput = { x: 0, y: 0, jump: false, walk: false };
+  const keys = new Set(), keyInput = { x: 0, y: 0, jump: false, walk: false, crouch: false, roll: false };
   canvas.addEventListener('click', () => canvas.requestPointerLock?.());
   addEventListener('mousemove', (e) => {
     if (document.pointerLockElement !== canvas) return;
     look.y -= e.movementX * LOOK;
     look.x = THREE.MathUtils.clamp(look.x - e.movementY * LOOK, PITCH[0], PITCH[1]);
   });
-  addEventListener('keydown', (e) => { keys.add(e.code); if (e.code === 'Space' && !e.repeat) keyInput.jump = true; });
+  addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    if (e.code.startsWith('Alt')) e.preventDefault();   // (si no, Alt lleva al menú del navegador)
+    if (e.repeat) return;
+    if (e.code === 'Space') keyInput.jump = true;
+    if (e.code === 'KeyC' || e.code.startsWith('Alt')) keyInput.crouch = true;
+    if (e.code === 'KeyQ') keyInput.roll = true;
+  });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
   const held = (...codes) => codes.some((c) => keys.has(c));
@@ -60,7 +67,8 @@ export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], sta
         input.walk = held('ShiftLeft', 'ShiftRight');
       }
       ctl.update(dt, input, look.y);
-      man.update(dt, { position: ctl.position, velocity: ctl.velocity, onFloor: ctl.onFloor });
+      man.update(dt, { position: ctl.position, velocity: ctl.velocity, onFloor: ctl.onFloor, crouch: ctl.crouched, roll: ctl.roll,
+        dash: ctl.dash });
       player.view(camera, dt);
     },
     /** La cámara: el pivote a la altura de los ojos, corrido al hombro derecho, y la cámara atrás según la mirada. */
