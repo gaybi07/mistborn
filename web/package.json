@@ -5,8 +5,17 @@
   "scripts": {
     "dev": "vite",
     "build": "node build.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "npm run build && node tools/check.mjs",
+    "screens": "node tools/screens.mjs",
+    "perf": "node tools/perf.mjs",
+    "gaps": "node tools/gaps.mjs"
   },
-  "dependencies": { "three": "0.187.0" },
-  "devDependencies": { "vite": "8.4.1" }
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vite": "8.4.1"
+  }
 }
