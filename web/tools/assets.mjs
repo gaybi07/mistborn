@@ -13,6 +13,7 @@ import { dedup, meshopt, prune, resample, simplify, textureCompress, weld } from
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { outDir } from './lab.mjs';
+import { clipTable } from './clip-table.mjs';
 
 const SRC = new URL('../../assets/meshy/', import.meta.url);
 /** Los clips que usa el juego: todo nombre entre comillas de hero_clips.gd (lo que no es un clip, no coincide con ninguno). */
@@ -86,6 +87,7 @@ async function clips(files) {
 
 export async function assets() {
   await MeshoptEncoder.ready;
+  clipTable();   // la tabla de clips sale del mismo hero_clips.gd
   mkdirSync(new URL('clips/', DST), { recursive: true });
   const report = [];
   let ok = true;

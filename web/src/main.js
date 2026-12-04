@@ -8,7 +8,7 @@
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
 //   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
 //   ?demo=materiales  una muestra de cada material pintado (W7)
-//   ?demo=vin      Vin con cuatro clips, como la deja tools/assets.mjs (W11)
+//   ?demo=vin      Vin anda, corre y salta con su rig y sus mezclas (W11, W12)
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';

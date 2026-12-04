@@ -10,7 +10,8 @@
     "check": "npm run build && node tools/check.mjs",
     "screens": "node tools/screens.mjs",
     "perf": "node tools/perf.mjs",
-    "gaps": "node tools/gaps.mjs"
+    "gaps": "node tools/gaps.mjs",
+    "anim": "node tools/anim-check.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
