@@ -8,6 +8,12 @@ const RIVER = [
   [171, 128], [203, 178], [260, 225], [314, 275], [371, 324], [428, 431], [485, 602],
 ];
 const RIVER_WIDTH = 30, RIVER_DEPTH = 3;
+// La muralla (CityPlan.WALL), en orden.
+const WALL = [
+  [-4, -473], [107, -454], [193, -406], [257, -335], [301, -250], [344, -111], [351, 32], [351, 160], [353, 267],
+  [328, 346], [221, 397], [103, 435], [-164, 421], [-264, 349], [-329, 253], [-360, 146], [-369, 46], [-367, -168],
+  [-337, -264], [-275, -357], [-185, -421], [-93, -460],
+];
 const NORTH_RISE = 14, BANK_RISE = 3;
 
 const smoothstep = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
@@ -56,4 +62,14 @@ export function groundHeight(x, z) {
   if (d <= half) h -= RIVER_DEPTH;
   else if (d < half + 3) h -= RIVER_DEPTH * (1 - (d - half) / 3);
   return h;
+}
+
+/** Si (x, z) queda dentro de la muralla (CityPlan.inside sin margen). */
+export function insideWall(x, z) {
+  let inside = false;
+  for (let i = 0, j = WALL.length - 1; i < WALL.length; j = i++) {
+    const [xi, zi] = WALL[i], [xj, zj] = WALL[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
 }

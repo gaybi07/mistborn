@@ -5,6 +5,7 @@
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
 //   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
+//   ?demo=materiales  una muestra de cada material pintado (W7)
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';
@@ -13,6 +14,7 @@ import { createStats } from './stats.js';
 import { createPhysics, missing } from './physics/physics.js';
 import { createBoxes } from './demos/boxes.js';
 import { createWall } from './demos/wall.js';
+import { createSwatches } from './demos/swatches.js';
 import { createTerrain } from './world/terrain.js';
 import { createFreeCam } from './freecam.js';
 
@@ -80,15 +82,15 @@ function say(text) {
 const DEMOS = { cajas: createBoxes, muro: createWall };
 const makeDemo = DEMOS[flags.get('demo')];
 const physics = makeDemo ? await createPhysics() : null;
-const demo = physics ? makeDemo(physics, scene, camera) : null;
+const demo = physics ? makeDemo(physics, scene, camera) : flags.get('demo') === 'materiales' ? createSwatches(scene) : null;
 if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
-if (flags.get('demo') === 'muro') pillar.visible = false;
+if (flags.get('demo') !== 'cajas') pillar.visible = false; // (solo las cajas lo usan)
 
 // Sin demo, el suelo de Luthadel (W6) y la cámara libre, parada al sur de la Plaza Central mirando a Kredik Shaw.
-const terrain = makeDemo ? null : createTerrain(scene);
+const terrain = flags.has('demo') ? null : createTerrain(scene);
 const freecam = terrain && createFreeCam(camera, renderer.domElement, terrain.heightAt);
 if (terrain) {
-  floor.visible = pillar.visible = false;
+  floor.visible = false;
   camera.position.set(0, terrain.heightAt(0, 40) + 8, 40);
   camera.lookAt(0, terrain.heightAt(0, -60), -60);
   if (flags.has('crater')) terrain.dig(0, -10, 8, 4);

@@ -137,7 +137,7 @@ Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
 | ✅ W6 | Terreno: alturas de `terrain_gen.gd` y `city_ground.gd`, malla en anillos con textura de alturas, `dug` para cavar | Se recorre el suelo de Luthadel con cámara libre; un cráter de prueba | M |
-| ⬜ W7 | Material pintado único: color por vértice e id de material, sol y sombra, bruma, tinte de ceniza (reemplaza `terrain`, `cobblestone`, `planks` y `pbr_world`) | Hoja de capturas: piedra, madera, teja, empedrado y tierra | M |
+| ✅ W7 | Material pintado único: color por vértice e id de material, sol y sombra, bruma, tinte de ceniza (reemplaza `terrain`, `cobblestone`, `planks` y `pbr_world`) | Hoja de capturas: piedra, madera, teja, empedrado y tierra | M |
 | ⬜ W8 | Cielo, sol, niebla, lluvia de ceniza y bruma (`sky.gdshader`, `weather.gd`, `dark_mist.gdshader`) | Día, noche y bruma en capturas; costo menor de 1 ms | M |
 | ⬜ W9 | Pasada final: tono, brillo barato y viñeta, según la calidad | Encendido contra apagado: diferencia de 1 ms o menos en baja | S |
 | ⬜ W10 | Agua del río (`water.gdshader`) | El río se ve en capturas; el presupuesto se cumple | S |
