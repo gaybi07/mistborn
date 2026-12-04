@@ -1,4 +1,4 @@
-# Tareas: Lucho y Gabi
+# Tareas: Lucho, Gabi y Fabri
 
 Quién hace qué de acá en adelante. Para empezar o terminar una tarea, pedirle a Claude "empiezo la L3" o "terminé
 la L3": la skill `tarea` (`.claude/skills/tarea/SKILL.md`) crea la rama, la mergea a develop, la borra y anota todo acá
@@ -14,13 +14,16 @@ rama y merge).
 |---|---|---|---|
 | Lucho | — | — | — |
 | Gabi | — | — | — |
+| Fabri | F1. Terminar lo que está haciendo | — | 2026-12-04 |
 
 ## Cómo trabajamos
 
 - **Lucho:** poderes, árboles de habilidades (alomancia y feruquimia), progresión y red.
 - **Gabi:** escenarios, NPC, historia y misiones, modelos y animaciones. **Desde 2026-12-03 todas las tareas pendientes
-  quedan a cargo de Gabi**, también las de Lucho (L13-L21), y el foco es la alomancia: el generador de habilidades
+  quedan a cargo de Gabi** (salvo animación, modelos y revisiones, que pasan a Fabri el 2026-12-04), también las de Lucho (L13-L21), y el foco es la alomancia: el generador de habilidades
   (G31-G35). La feruquimia y el trabajo local sin subir quedan en espera (ver la sección de Lucho).
+- **Fabri** (se suma el 2026-12-04): pulir animaciones y lo que ya existe: revisar animaciones, modelos y gráficos,
+  y hacer los modelos que faltan. Prefijo `fabri/`, tareas F… (ver [Fabri](#fabri)).
 - **Ramas:** cada tarea va en su propia rama que sale de `develop`: `lucho/<tarea>` o `gabi/<tarea>` (por ejemplo
   `lucho/progresion-datos`). Al terminar y probarla, se mergea a `develop`. Antes de empezar una tarea, actualizar
   `develop`.
@@ -160,10 +163,10 @@ pedido de Gabi: se retoma más adelante. El foco ahora es la alomancia (G31-G35)
 
 - [x] 🧪 **G9. P6.** Spook: en el taller, da la misión de la pista (antes la daba Clubs).
   — *en develop 2026-11-10, rama `gabi/g9-spook` (borrada), merge `ba9a003`; falta revisar (ronda 2)*
-- [ ] **G10. P13 y P14.** Violento y Lanzamonedas.
-- [ ] **G11. P18 y P19.** Inquisidor y Yomen.
-- [ ] **G12. P25.** Nena skaa con textura.
-- [ ] **G13. P16.** Rugido del koloss joven (opcional).
+- [ ] **G10. P13 y P14.** Violento y Lanzamonedas. → *pasa a Fabri (F6)*
+- [ ] **G11. P18 y P19.** Inquisidor y Yomen. → *pasa a Fabri (F6)*
+- [ ] **G12. P25.** Nena skaa con textura. → *pasa a Fabri (F6)*
+- [ ] **G13. P16.** Rugido del koloss joven (opcional). → *pasa a Fabri (F6)*
 
 ### Ahora: alomancia, generador de habilidades
 
@@ -190,19 +193,19 @@ aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
 
 ### 4. NPC y animación
 
-- [ ] **G14. Y2.** Koloss jefe.
-- [ ] **G15. Y3.** Kandra (después de G9).
-- [ ] **G16. Y4.** Colores de capa para repetir personaje.
-- [ ] **G17. Y13.** Golpes y poderes de Kelsier y Vin como aliados o rivales.
-- [ ] **G18. Y14 / P24.** Clips de los 3 poderes del Lord Legislador.
-- [ ] **G19.** Atender los [Pedidos de animación](#pedidos-de-animación) de Lucho.
-- [ ] **G20. Modelos propios del foso de ceniza** (los generás en Meshy; hoy son piezas de Quaternius): andamios de
+- [ ] **G14. Y2.** Koloss jefe. → *pasa a Fabri (F7)*
+- [ ] **G15. Y3.** Kandra (después de G9). → *pasa a Fabri (F7)*
+- [ ] **G16. Y4.** Colores de capa para repetir personaje. → *pasa a Fabri (F7)*
+- [ ] **G17. Y13.** Golpes y poderes de Kelsier y Vin como aliados o rivales. → *pasa a Fabri (F7)*
+- [ ] **G18. Y14 / P24.** Clips de los 3 poderes del Lord Legislador. → *pasa a Fabri (F7)*
+- [ ] **G19.** Atender los [Pedidos de animación](#pedidos-de-animación) de Lucho. → *pasa a Fabri (F5)*
+- [ ] **G20. Modelos propios del foso de ceniza** *(pasa a Fabri, F6)* (los generás en Meshy; hoy son piezas de Quaternius): andamios de
   madera para las paredes, grúa o polea con balde, carretilla de ceniza, jaula de presos, cadenas y grilletes, torre
   del capataz, empalizada de troncos y montañas de ceniza. Listo cuando reemplazan a los de `scripts/world/ash_pit.gd`.
-- [ ] **G21. Revisar cómo se mueve el espectro de la bruma**, al terminar la historia: jugarlo contra uno y contra
+- [ ] **G21. Revisar cómo se mueve el espectro de la bruma** *(pasa a Fabri, F7)*, al terminar la historia: jugarlo contra uno y contra
   tres, ver si el shader alcanza (ondular, arrastrarse, lanzarse, derretirse) o si hace falta otra cosa, y medir los
   FPS con los seis cerca. Hoy no se jugó con teclado (decisión del 10/11). Ver `scripts/character/wraith_rig.gd`.
-- [ ] **G23. Modelos propios de los pueblos** (los pasa Gabi; hoy son piezas de Quaternius): casas que no sean todas de
+- [ ] **G23. Modelos propios de los pueblos** *(pasa a Fabri, F6)* (los pasa Gabi; hoy son piezas de Quaternius): casas que no sean todas de
   Quaternius, mansión noble propia, muralla de pueblo, cultivos de ceniza para los campos, espantapájaros, secaderos,
   bebederos y **animales para los corrales** (vacas, ovejas, cerdos, gallinas, caballos: hoy los corrales están
   vacíos). Listo cuando reemplazan a los de `scripts/world/south_village.gd`.
@@ -228,7 +231,7 @@ aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
   Listo cuando la ciudad y la aldea se ven llenas de gente variada y los FPS aguantan.
   — *en develop 2026-11-12, rama `gabi/g25-gente` (borrada), merge `619eef6`; falta revisar (ronda 2). Faltan los
   séquitos (mayordomo, doncella) y el cochero, y medir la aldea con gente*
-- [ ] **G26. Carretas y caballos** (después de que Gabi pase los modelos): carretas de carga y carruajes de nobles que
+- [ ] **G26. Carretas y caballos** *(pasa a Fabri, F6)* (después de que Gabi pase los modelos): carretas de carga y carruajes de nobles que
   andan por las calles y los caminos (Puerta Sur ↔ aldea, Puerta Este ↔ campamento koloss), tirados por caballos, con
   cochero (G25). También caballos en los establos y corrales de la aldea. **Modelos que faltan:**
   - Caballo de tiro, con sus clips (quieto, caminar, trotar, tirar). Meshy no riggea cuadrúpedos con el esqueleto de
@@ -359,6 +362,36 @@ L1-L5 ya están en develop. Lo de este lado quedó así (revisar en la ronda 2):
   Quedó como estaba: decidirlo al jugar;
 - [ ] dificultad de las misiones (G5) contra un jugador que arranca con 3 puntos: juzgarla al jugar la ronda;
 - [ ] cuando Lucho cierre L6 (feruquimia): ver si el taller o Clubs tienen que nombrarla.
+
+## Fabri
+
+Se suma el 2026-12-04 para **pulir animaciones y lo que ya existe**: revisar animaciones, modelos y gráficos, y hacer
+los modelos que faltan. Las reglas de animación están en `CLAUDE.md` (solo clips reales, probar sobre Vin, medir con
+`tools/anim_check/`). Prefijo de ramas `fabri/`.
+
+**Ojo:** Gabi tiene trabajo hecho y sin subir sobre varias de estas (G10-G19, G23, G26, la sala de animaciones Ctrl+F9,
+el combo de puños nuevo y los 9 gestos de cinc y latón), guardado en espera en su máquina. **Antes de empezar F4, F5, F6
+o F7, preguntarle a Gabi** qué de eso sube, para no hacerlo dos veces.
+
+- [ ] 🔄 **F1. Terminar lo que está haciendo** y después seguir con estas, en orden.
+- [ ] **F2. Revisión visual de la ronda 1** (en develop): foso de ceniza (G2) y espectro de la bruma (G3). Que nada
+  flote ni esté enterrado, que los modelos y las texturas se vean bien de cerca y de lejos, que las animaciones de
+  presos, soldados y espectros se lean, y los FPS. Anotar lo que esté mal debajo de cada casilla de la ronda.
+- [ ] **F3. Revisión visual de la ronda 2** (en develop): aldeas del Camino Sur (G6), campamento koloss (G7, G24),
+  Puerta Oeste (G8), Spook (G9), gente en la ciudad (G25), plazas (G27), casas modulares (G28) y muralla (G29). Lo
+  mismo que en F2: modelos, texturas, animaciones de la gente y FPS.
+- [ ] **F4. Animaciones de Vin y los héroes**: recorrer quieto, caminar, correr, agacharse, saltar, caer, rodar, los
+  combos con las cuatro armas y los poderes, y medir con `tools/anim_check/` (saltos de pose, pies, golpes). Arreglar lo
+  que no pase, con clips reales.
+- [ ] **F5. Pedidos de animación de los poderes** (era G19): los que faltan de la tabla
+  [Pedidos de animación](#pedidos-de-animación): Paz absoluta (latón), los tres de cobre, los tres de bronce y los dos
+  de atium.
+- [ ] **F6. Modelos que faltan** (eran G10-G13, G20, G23, G26): Violento y Lanzamonedas, inquisidor y Yomen, nena
+  skaa con textura, rugido del koloss joven (opcional), modelos propios del foso de ceniza y de los pueblos (con los
+  animales de los corrales), carretas, caballos, séquitos y cochero.
+- [ ] **F7. NPC y animación** (eran G14-G18 y G21): koloss jefe, kandra, colores de capa para repetir personaje,
+  golpes y poderes de Kelsier y Vin como aliados o rivales, los clips de los poderes del Lord Legislador, y cómo se
+  mueve el espectro de la bruma.
 
 ## Pedidos de animación
 

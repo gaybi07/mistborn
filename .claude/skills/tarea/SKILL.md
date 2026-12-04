@@ -14,7 +14,8 @@ commitear que no es de la tarea, preguntar antes de incluirlo.
 ## Quién soy
 
 `git config user.name`: `Gabi` → Gabi (prefijo `gabi/`, tareas G). Cualquier otro nombre: preguntar una vez si es
-Lucho y, si lo es, usar prefijo `lucho/` y tareas L. Nunca tocar el estado de una tarea del otro, salvo que lo pida.
+Lucho (prefijo `lucho/`, tareas L) o Fabri (prefijo `fabri/`, tareas F) y usar ese. Nunca tocar el estado de una
+tarea de otro, salvo que lo pida.
 
 ## Estados en TAREAS.md
 
