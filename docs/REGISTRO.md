@@ -2,6 +2,22 @@
 
 Lo agrega la skill `tarea` al mergear cada tarea a develop. Lo más nuevo, arriba.
 
+### 2026-12-04 · Trabajo local de Gabi (L13-L15, G10-G30, sala de animaciones) · Gabi
+- **Rama:** `gabi/subir-trabajo-local` (borrada) · **Merge:** `9bb8310` · **Estado:** 🧪 falta revisar (ronda 3)
+- **Qué se hizo:** se subió de una vez lo que estaba en espera desde el 3/12: la feruquimia (10 metales, 49 poderes, con
+  gestos de clips reales), la sala de animaciones (Ctrl+F9) con el combo de puños nuevo y los poderes revisados sin
+  saltos ni dislocaciones, los 9 gestos de cinc y latón (G19), y lo hecho de G10-G18, G20, G23, G26 y G30, más los FPS
+  de la gente y los trabajadores con Rigify.
+- **Archivos:** `scripts/feruchemy/`, `scripts/training/anim_room.gd`, `scripts/character/hero_clips.gd`,
+  `scripts/player/player.gd` (enganches de una línea), `scripts/progression/` (skill_tree, progression), `scripts/ui/`
+  (K, HUD), `tools/feruchemy/`, `tools/anim_check/` (anim_room_check, poderes_check, feet_check), assets de animales,
+  Rigify y campo.
+- **Cómo se probó:** el juego corre sin errores de script; `feru_check`, `mix_check` y `progression_check` pasan; la
+  partida real no cambió. No se jugó con teclado.
+- **Conflictos:** `docs/TAREAS.md` (se juntaron las dos versiones a mano: tabla de pedidos, nota de G25, ronda 3).
+- **Pendiente o pedidos:** jugar la ronda 3 (la revisa Fabri, salvo la feruquimia); los pendientes de G11, G13, G19,
+  G21, G25 y G26 siguen en F5-F7.
+
 ### 2026-12-04 · G32 · Generador: datos y buscador · Gabi
 - **Rama:** `gabi/g32-generador-datos` (borrada) · **Merge:** `cf7cb0d` · **Estado:** ✅ (prueba automática; no tiene nada para jugar todavía)
 - **Qué se hizo:** el catálogo de G31 en código (`MixCatalog`, escrito por `tools/generador/catalogo.py`) y
