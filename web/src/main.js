@@ -2,6 +2,7 @@
 // y se dibuja. Por ahora hay cielo, sol y un piso; lo demás se suma en las tareas siguientes (docs/migracion-web.md).
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
+//   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';
@@ -9,6 +10,7 @@ import { createQuality } from './quality.js';
 import { createStats } from './stats.js';
 import { createPhysics, missing } from './physics/physics.js';
 import { createBoxes } from './demos/boxes.js';
+import { createWall } from './demos/wall.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
@@ -70,10 +72,13 @@ function say(text) {
   document.body.appendChild(el);
 }
 
-const demo = flags.get('demo');
-const physics = demo === 'cajas' ? await createPhysics() : null;
-const boxes = physics ? createBoxes(physics, scene) : null;
-if (demo === 'cajas' && !physics) say(`Sin destrucción: ${missing}`);
+// Las demos de la física: cada una arma lo suyo y se mueve con update(dt) y draw().
+const DEMOS = { cajas: createBoxes, muro: createWall };
+const makeDemo = DEMOS[flags.get('demo')];
+const physics = makeDemo ? await createPhysics() : null;
+const demo = physics ? makeDemo(physics, scene, camera) : null;
+if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
+if (flags.get('demo') === 'muro') pillar.visible = false;
 const lag = Number(flags.get('lag')) || 0;
 
 addEventListener('resize', () => {
@@ -93,7 +98,7 @@ function frame(real) {
   const a = clock.time * 0.1;
   camera.position.set(Math.sin(a) * 18, 6, Math.cos(a) * 18);
   camera.lookAt(0, 1, 0);
-  if (physics) { physics.update(clock.dt); boxes.draw(); }
+  if (demo) { demo.update(clock.dt); demo.draw(); }
   if (clock.frame % quality.set.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   stats(clock.real, performance.now() - t0);
@@ -105,8 +110,8 @@ function frame(real) {
 window.lab = {
   async step(dt = 1 / 60, n = 1) {
     for (let i = 0; i < n; i++) { frame(dt); if (physics) await physics.read(); }
-    if (physics) { boxes.draw(); renderer.render(scene, camera); }
+    if (demo) { demo.draw(); renderer.render(scene, camera); }
   },
 };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo };

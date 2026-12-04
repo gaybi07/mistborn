@@ -7,6 +7,7 @@ import { openLab, outDir } from './lab.mjs';
 export const SHOTS = [
   { name: 'inicio', query: '?q=high', steps: 60 },
   { name: 'cajas', query: '?q=high&demo=cajas', steps: 240 },
+  { name: 'muro', query: '?q=high&demo=muro', steps: 300 },
 ];
 
 export async function screens(names = []) {

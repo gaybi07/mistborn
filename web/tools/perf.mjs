@@ -11,6 +11,7 @@ export const BUDGET = { calls: 200, programs: 64 };
 export const VIEWS = [
   { name: 'inicio', query: '?q=high', steps: 60 },
   { name: 'cajas', query: '?q=high&demo=cajas', steps: 240 },
+  { name: 'muro', query: '?q=high&demo=muro', steps: 300 },
 ];
 
 export async function perf() {
