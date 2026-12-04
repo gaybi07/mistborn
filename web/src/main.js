@@ -8,6 +8,7 @@
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
 //   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
 //   ?demo=materiales  una muestra de cada material pintado (W7)
+//   ?demo=vin      Vin con cuatro clips, como la deja tools/assets.mjs (W11)
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';
@@ -17,6 +18,7 @@ import { createPhysics, missing } from './physics/physics.js';
 import { createBoxes } from './demos/boxes.js';
 import { createWall } from './demos/wall.js';
 import { createSwatches } from './demos/swatches.js';
+import { createVin } from './demos/vin.js';
 import { createTerrain } from './world/terrain.js';
 import { createWater } from './world/water.js';
 import { createFreeCam } from './freecam.js';
@@ -79,7 +81,8 @@ function say(text) {
 const DEMOS = { cajas: createBoxes, muro: createWall };
 const makeDemo = DEMOS[flags.get('demo')];
 const physics = makeDemo ? await createPhysics() : null;
-const demo = physics ? makeDemo(physics, scene, camera) : flags.get('demo') === 'materiales' ? createSwatches(scene) : null;
+const demo = physics ? makeDemo(physics, scene, camera)
+  : flags.get('demo') === 'materiales' ? createSwatches(scene) : flags.get('demo') === 'vin' ? await createVin(scene) : null;
 if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
 if (flags.get('demo') !== 'cajas') pillar.visible = false; // (solo las cajas lo usan)
 
@@ -120,6 +123,8 @@ function frame(real) {
   if (freecam) {
     freecam.update(clock.dt);
     terrain.follow(camera.position);
+  } else if (demo?.view) {
+    demo.view(camera);
   } else {
     // (las demos: la cámara gira despacio alrededor del centro)
     const a = clock.time * 0.1;

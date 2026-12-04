@@ -146,7 +146,7 @@ Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| ⬜ W11 | `web/tools/assets.mjs` con `gltf-transform`: reducción a unos 15 mil triángulos, WebP, meshopt, clips aparte | Vin pesa menos de 5 MB; los originales no se tocan | M |
+| ✅ W11 | `web/tools/assets.mjs` con `gltf-transform`: reducción a unos 15 mil triángulos, WebP, meshopt, clips aparte | Vin pesa menos de 5 MB; los originales no se tocan | M |
 | ⬜ W12 | Vin con su tabla de clips generada de `hero_clips.gd` y mezclas de 0,08–0,16 s al entrar y 0,3 s al salir | Quieto, caminar, correr y saltar se mezclan bien | M |
 | ⬜ W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`) | Vin camina por la ciudad sin atravesar nada | M |
 | ⬜ W14a | Rodar, *dash* y agacharse | Cada uno con su clip y su prueba | M |
