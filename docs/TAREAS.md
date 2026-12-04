@@ -13,7 +13,7 @@ rama y merge).
 | Quién | Tarea | Rama | Desde |
 |---|---|---|---|
 | Lucho | — | — | — |
-| Gabi | G32. Generador: datos y buscador | `gabi/g32-generador-datos` | 2026-12-04 |
+| Gabi | — | — | — |
 
 ## Cómo trabajamos
 
@@ -177,9 +177,9 @@ aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
   tipo y qué hace. Cómo se eligen las 3 o 4 sugeridas para una mezcla, y cómo encaja con los árboles de K y con L16.
   Va en `docs/generador-de-habilidades.md` y se revisa con Gabi antes de programar.
   Listo cuando Gabi aprueba el documento. — *verificada 2026-12-04, rama `gabi/g31-generador-habilidades` (borrada), merge `ceba992`*
-- [ ] 🔄 **G32. Generador: datos y buscador.** El catálogo en código y las dos búsquedas: de una mezcla a sus
+- [x] ✅ **G32. Generador: datos y buscador.** El catálogo en código y las dos búsquedas: de una mezcla a sus
   sugeridas, y de una habilidad a su mezcla y requisitos. Con una prueba que recorra todas las mezclas posibles y
-  verifique que cada una sugiere algo útil. (Después de G31.) — *en curso: Gabi, rama `gabi/g32-generador-datos`, desde 2026-12-04*
+  verifique que cada una sugiere algo útil. (Después de G31.) — *verificada 2026-12-04 (mix_check pasa), rama `gabi/g32-generador-datos` (borrada), merge `cf7cb0d`*
 - [ ] **G33. Generador: ventana.** Elegir hasta 4 metales y sus porcentajes, ver las sugeridas con sus requisitos y
   aprender la elegida; o buscar una habilidad y ver cómo se hace. Lo que se aprende va a las ranuras como cualquier
   poder. (Después de G32.)

@@ -2,6 +2,18 @@
 
 Lo agrega la skill `tarea` al mergear cada tarea a develop. Lo más nuevo, arriba.
 
+### 2026-12-04 · G32 · Generador: datos y buscador · Gabi
+- **Rama:** `gabi/g32-generador-datos` (borrada) · **Merge:** `cf7cb0d` · **Estado:** ✅ (prueba automática; no tiene nada para jugar todavía)
+- **Qué se hizo:** el catálogo de G31 en código (`MixCatalog`, escrito por `tools/generador/catalogo.py`) y
+  `SkillMixer`: si una mezcla sirve, sus 3 o 4 sugeridas con variedad de tipos, qué mover para llegar a una receta,
+  qué pide y qué te falta, cuánto cuesta y si el generador ya se abrió.
+- **Archivos:** `scripts/progression/mix_catalog.gd`, `scripts/progression/skill_mixer.gd`, `tools/generador/mix_check.gd`,
+  `tools/generador/catalogo.py`, `docs/generador-de-habilidades.md`.
+- **Cómo se probó:** `mix_check` pasa (162 habilidades, 12.344 mezclas, todas sugieren algo); `progression_check`
+  pasa; el juego corre sin errores de script.
+- **Conflictos:** ninguno.
+- **Pendiente o pedidos:** la ventana (G33), programar las habilidades (G34) y la sala (G35).
+
 ### 2026-12-04 · G31 · Generador de habilidades: diseño · Gabi
 - **Rama:** `gabi/g31-generador-habilidades` (borrada) · **Merge:** `ceba992` · **Estado:** ✅ aprobado por Gabi
 - **Qué se hizo:** reglas del generador de habilidades alománticas por mezcla de metales (de 2 a 4 metales, de 10 en 10,
