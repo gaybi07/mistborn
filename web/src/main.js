@@ -2,6 +2,7 @@
 // y se dibuja. Por ahora hay cielo, sol y el suelo de Luthadel con cámara libre; lo demás se suma en las tareas
 // siguientes (docs/migracion-web.md).
 //   ?hora= ?clima= ?niebla= ?bruma=0   la hora, el clima y la niebla (W8, ver world/weather.js; T, Y y U los cambian)
+//   ?cam=x,z,alto,mirax,miraz   desde dónde mira la cámara libre al empezar
 //   ?crater        cava un cráter de prueba en la Plaza Central (C cava donde mira la cámara)
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
@@ -17,6 +18,7 @@ import { createBoxes } from './demos/boxes.js';
 import { createWall } from './demos/wall.js';
 import { createSwatches } from './demos/swatches.js';
 import { createTerrain } from './world/terrain.js';
+import { createWater } from './world/water.js';
 import { createFreeCam } from './freecam.js';
 import { createSky } from './world/sky.js';
 import { createWeather } from './world/weather.js';
@@ -86,8 +88,11 @@ const terrain = flags.has('demo') ? null : createTerrain(scene);
 const freecam = terrain && createFreeCam(camera, renderer.domElement, terrain.heightAt);
 if (terrain) {
   floor.visible = false;
-  camera.position.set(0, terrain.heightAt(0, 40) + 8, 40);
-  camera.lookAt(0, terrain.heightAt(0, -60), -60);
+  createWater(scene);
+  // ?cam=x,z,alto,mirax,miraz: otro punto de vista (para las capturas), a `alto` m del suelo
+  const [cx, cz, up, lx, lz] = (flags.get('cam') ?? '0,40,8,0,-60').split(',').map(Number);
+  camera.position.set(cx, terrain.heightAt(cx, cz) + up, cz);
+  camera.lookAt(lx, terrain.heightAt(lx, lz), lz);
   if (flags.has('crater')) terrain.dig(0, -10, 8, 4);
   // C: un cráter donde mira la cámara (hasta 300 m)
   addEventListener('keydown', (e) => {

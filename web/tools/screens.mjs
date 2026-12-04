@@ -14,6 +14,7 @@ export const SHOTS = [
   { name: 'cajas', query: '?q=high&demo=cajas', steps: 240 },
   { name: 'muro', query: '?q=high&demo=muro', steps: 300 },
   { name: 'materiales', query: '?q=high&demo=materiales', steps: 60 },
+  { name: 'rio', query: '?q=high&cam=245,32,5,205,15', steps: 60 },
 ];
 
 export async function screens(names = []) {

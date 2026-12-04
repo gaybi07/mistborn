@@ -3,11 +3,13 @@
 // el río tiene su cauce. Mismas coordenadas que Godot (x, z; el norte es -z; el origen en la Plaza Central).
 // tools/ground-check.mjs la compara con valores sacados de Godot (tools/fixtures/ground.json).
 
-const RIVER = [
+export const RIVER = [
   [178, -538], [225, -417], [292, -335], [339, -246], [364, -146], [353, -82], [292, -39], [225, 11], [182, 71],
   [171, 128], [203, 178], [260, 225], [314, 275], [371, 324], [428, 431], [485, 602],
 ];
-const RIVER_WIDTH = 30, RIVER_DEPTH = 3;
+export const RIVER_WIDTH = 30, RIVER_DEPTH = 3;
+/** El agua queda tanto por debajo del suelo de la orilla (CityPlan.WATER_LEVEL). */
+export const WATER_LEVEL = -1;
 // La muralla (CityPlan.WALL), en orden.
 const WALL = [
   [-4, -473], [107, -454], [193, -406], [257, -335], [301, -250], [344, -111], [351, 32], [351, 160], [353, 267],
@@ -46,8 +48,8 @@ const FLATS = [
     .map(([x, z, w, d, a]) => [x, z, w / 2 + 5, d / 2 + 5, a, 20]),
 ].map((f) => [...f, rawGround(f[1], distToRiver(f[0], f[1]))]);
 
-/** La altura del suelo en (x, z), con el cauce del río. */
-export function groundHeight(x, z) {
+/** La altura del suelo en (x, z), con el cauce del río (sin él: `river` = false, CityPlan.ground). */
+export function groundHeight(x, z, river = true) {
   // shortcut: sin el foso de ceniza (AshPit.depth: terrazas, rampas y picos con ruido de Godot), al oeste fuera de la
   // muralla; portarlo cuando se juegue ahí.
   const d = distToRiver(x, z), half = RIVER_WIDTH / 2;
@@ -59,6 +61,7 @@ export function groundHeight(x, z) {
     const out = Math.hypot(Math.max(Math.abs(lx) - hw, 0), Math.max(Math.abs(lz) - hd, 0));
     if (out < margin) h += (height - h) * (1 - smoothstep(0, margin, out));
   }
+  if (!river) return h;
   if (d <= half) h -= RIVER_DEPTH;
   else if (d < half + 3) h -= RIVER_DEPTH * (1 - (d - half) / 3);
   return h;
