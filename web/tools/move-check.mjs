@@ -26,6 +26,14 @@ const RUNS = [
   { name: 'rodar bajo la viga', from: [-9, 40], drive: [[0.05, { y: 1, roll: true }], [1, { y: 1 }]], expect: (r) => r.end.z < 35.6 },
   { name: 'dash', from: [0, 50], drive: [[0.05, { jump: true }], [0.2, {}], [0.05, { y: 1, roll: true }], [1.5, {}]],
     expect: (r) => r.end.z < 48.5 && r.dashes === 1 },
+  // W14b: la plataforma de 2,2 m va de z = 27,5 a 30,5 en x = -9; el río pasa por (225, 11), con 2 m de agua
+  { name: 'deslizarse', from: [0, 50], drive: [[1.5, { y: 1 }], [0.05, { y: 1, crouch: true }], [1.2, {}]],
+    expect: (r) => r.slid && !r.crouched },
+  { name: 'nadar', from: [225, 11], drive: [[1, {}], [3, { y: 1 }]], expect: (r) => r.swam && Math.abs(r.endUp - 1.9) < 0.15 && r.swimSpeed <= 2.5 },
+  { name: 'colgarse', from: [-9, 30.9], drive: [[0.017, { y: 1, jump: true }], [1, {}]], expect: (r) => r.hanging && r.endUp > -0.2 },
+  { name: 'soltarse', from: [-9, 30.9], drive: [[0.017, { y: 1, jump: true }], [0.5, {}], [0.05, { y: -1 }], [1, {}]],
+    expect: (r) => r.hung && !r.hanging && r.endUp < 0.05 && r.end.z > 30.85 },
+  { name: 'trepar', from: [-9, 30.9], drive: [[0.017, { y: 1, jump: true }], [0.5, {}], [1, { y: 1 }]], expect: (r) => r.hung && r.endUp > 2.1 },
   { name: 'al azar', from: [0, 40], random: 30, expect: () => true },
 ];
 
@@ -45,7 +53,7 @@ export async function moveCheck() {
         const legs = run.drive ?? Array.from({ length: run.random * 2 }, () => [0.5,
           { x: Math.round(rand() * 2 - 1), y: Math.round(rand() * 2 - 1), jump: rand() < 0.3, walk: rand() < 0.2,
             crouch: rand() < 0.15, roll: rand() < 0.2 }]);
-        let speed = 0, dashes = 0, dashing = false;
+        let speed = 0, dashes = 0, dashing = false, slid = false, swam = false, swimSpeed = 0, hung = false;
         for (const [secs, input] of legs) {
           p.drive = { x: 0, y: 0, jump: false, walk: false, crouch: false, roll: false, ...input };
           for (let i = 0; i < Math.round(secs * 60); i++) {
@@ -53,13 +61,15 @@ export async function moveCheck() {
             inside = Math.max(inside, p.ctl.inside());
             if (p.ctl.onFloor && p.ctl.roll == null) speed = Math.max(speed, Math.hypot(p.ctl.velocity.x, p.ctl.velocity.z) * (p.ctl.crouched ? 1 : 0));
             if (p.ctl.dash > 0 && !dashing) dashes++;
+            slid ||= p.ctl.sliding; hung ||= p.ctl.hanging;
+            if (p.ctl.swimming) { swam = true; swimSpeed = Math.max(swimSpeed, Math.hypot(p.ctl.velocity.x, p.ctl.velocity.z)); }
             dashing = p.ctl.dash > 0;
             maxUp = Math.max(maxUp, p.ctl.position.y - terrain.heightAt(p.ctl.position.x, p.ctl.position.z));
           }
         }
         const e = p.ctl.position;
         return { name: run.name, inside, maxUp, end: { x: e.x, y: e.y, z: e.z }, endUp: e.y - terrain.heightAt(e.x, e.z),
-          speed, dashes, crouched: p.ctl.crouched, height: p.ctl.height };
+          speed, dashes, crouched: p.ctl.crouched, height: p.ctl.height, slid, swam, swimSpeed, hung, hanging: p.ctl.hanging };
       }, { run: { ...run, expect: undefined } });
       r.pass = r.inside <= MAX_INSIDE && run.expect(r);
       ok &&= r.pass;

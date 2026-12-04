@@ -1,12 +1,14 @@
 // El jugador: el monigote (stickman.js) llevado por la cápsula (controller.js), con la cámara en tercera persona de
 // player.gd: sobre el hombro derecho, a 3,8 m, que se acerca si algo se interpone y vuelve despacio.
 // Clic en la pantalla para mirar con el mouse (Esc suelta). WASD o flechas: andar (arranca caminando y a los 0,6 s
-// corre); Shift: solo caminar; Espacio: saltar; C o Alt: agacharse (alterna); Q: rodar (en el aire, dash).
+// corre); Shift: solo caminar; Espacio: saltar; C o Alt: agacharse (alterna; corriendo, se desliza); Q: rodar (en el
+// aire, dash). Contra una pared alta en el aire se cuelga del borde: W o Espacio trepa, S o Q suelta. En el río nada.
 //   const player = createPlayer({ scene, camera, canvas, heightAt, meshes, start, yaw });  cada cuadro: player.update(dt)
 //   player.drive = { x, y, jump, walk, crouch, roll }   maneja sin teclado (los chequeos); null vuelve al teclado
 import * as THREE from 'three';
 import { createStickman } from './stickman.js';
 import { createController, HEIGHT } from './controller.js';
+import { groundHeight, WATER_LEVEL } from '../world/ground.js';
 
 const LOOK = 0.0025;   // mouse_sensitivity
 const PITCH = [THREE.MathUtils.degToRad(-89), THREE.MathUtils.degToRad(60)];
@@ -14,7 +16,9 @@ const EYE = 1.6, SHOULDER = 0.55, ARM = 3.8, MARGIN = 0.3, RETURN = 2.5;   // ya
 const FOV = 75;
 
 export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], start, yaw = 0 }) {
-  const ctl = createController({ heightAt, meshes, start });
+  // (el agua del río: su nivel es el del suelo sin cauce más WATER_LEVEL, como en water.js)
+  const waterAt = (x, z) => groundHeight(x, z, false) + WATER_LEVEL;
+  const ctl = createController({ heightAt, waterAt, meshes, start });
   const man = createStickman({ height: HEIGHT, groundAt: ctl.groundAt });
   scene.add(man.object);
   camera.fov = FOV;
@@ -67,8 +71,9 @@ export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], sta
         input.walk = held('ShiftLeft', 'ShiftRight');
       }
       ctl.update(dt, input, look.y);
-      man.update(dt, { position: ctl.position, velocity: ctl.velocity, onFloor: ctl.onFloor, crouch: ctl.crouched, roll: ctl.roll,
-        dash: ctl.dash });
+      const pose = ctl.hanging || (ctl.climb != null && ctl.climb < 0.5) ? 'hang' : ctl.swimming ? 'swim' : ctl.sliding ? 'slide' : null;
+      man.update(dt, { position: ctl.position, velocity: ctl.velocity, onFloor: ctl.onFloor || ctl.climb != null,
+        crouch: ctl.crouched, roll: ctl.sliding ? null : ctl.roll, dash: ctl.dash, pose, face: ctl.wall });
       player.view(camera, dt);
     },
     /** La cámara: el pivote a la altura de los ojos, corrido al hombro derecho, y la cámara atrás según la mirada. */

@@ -13,10 +13,13 @@
 //   - Voltereta: el cuerpo se hace un ovillo (una pose fija, alrededor de un centro a la altura de la espalda) que
 //     gira una vuelta entera hacia adelante mientras avanza; entra y sale mezclándose con la pose de andar.
 //   - Dash: el cuerpo se tira adelante y los brazos van atrás.
+//   - Deslizarse, nadar y colgarse: poses armadas a mano respecto del cuerpo (nadando, con brazadas y patadas que
+//     se mueven con el tiempo), mezcladas con un resorte con la pose de andar.
 // Lo que cambia (velocidad, inclinación, brazos, agachada) pasa por resortes: no hay mezclas que se corten.
 //   const man = createStickman({ height });  scene.add(man.object);
-//   cada cuadro: man.update(dt, { position, velocity, onFloor, crouch, roll, dash })   (position: el punto del piso
-//   bajo el cuerpo; crouch: si va agachado; roll: cuánto lleva de la voltereta, 0 a 1, o null; dash: 1 a 0)
+//   cada cuadro: man.update(dt, { position, velocity, onFloor, crouch, roll, dash, pose, face })   (position: el punto
+//   del piso bajo el cuerpo; crouch: si va agachado; roll: cuánto lleva de la voltereta, 0 a 1, o null; dash: 1 a 0;
+//   pose: 'slide', 'swim', 'hang' o null; face: hacia dónde mira si no anda, p. ej. colgado de cara a la pared)
 import * as THREE from 'three';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -54,7 +57,27 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
   // el ovillo de la voltereta, respecto de su centro: [adelante, arriba] en fracciones del alto (más el costado de cada lado)
   const TUCK = { pelvis: [-0.05, -0.09], chest: [0.08, 0.1], neck: [0.12, 0.13], head: [0.17, 0.1], knee: [0.15, 0.02],
     ankle: [-0.04, -0.17], toe: [0.03, -0.21], elbow: [0.17, -0.03], hand: [0.15, -0.13] };
-  const TUCK_R = 0.24;   // (radio del ovillo: el centro va a esta altura y rueda sin patinar)
+  const TUCK_R = 0.24;
+  // las otras poses, respecto de `position`: [adelante, arriba] de cada articulación (L y R: izquierda y derecha)
+  const POSES = {
+    slide: () => ({ pelvis: [0, 0.12], chest: [-0.12, 0.36], neck: [-0.14, 0.41], head: [-0.13, 0.49],
+      kneeL: [0.24, 0.1], ankleL: [0.48, 0.05], toeL: [0.55, 0.1], kneeR: [0.2, 0.2], ankleR: [0, 0.03], toeR: [-0.06, 0.02],
+      elbowL: [-0.22, 0.22], handL: [-0.3, 0.08], elbowR: [-0.02, 0.24], handR: [0.12, 0.3] }),
+    swim: (t) => {
+      const kick = (k) => 0.04 * Math.sin(t * 9 + k * Math.PI);
+      const stroke = (k) => { const a = t * 3.2 + k * Math.PI; return [[0.08 + 0.17 * Math.cos(a), -0.06 + 0.09 * Math.sin(a)], [0.12 + 0.3 * Math.cos(a), -0.08 + 0.16 * Math.sin(a)]]; };
+      const [eL, hL] = stroke(0), [eR, hR] = stroke(1);
+      return { head: [0.1, 0.05], neck: [0.03, 0], chest: [-0.03, -0.03], pelvis: [-0.3, -0.07],
+        kneeL: [-0.54, -0.09 + kick(0)], ankleL: [-0.78, -0.1 + kick(0) * 2], toeL: [-0.85, -0.13 + kick(0) * 2],
+        kneeR: [-0.54, -0.09 + kick(1)], ankleR: [-0.78, -0.1 + kick(1) * 2], toeR: [-0.85, -0.13 + kick(1) * 2],
+        elbowL: eL, handL: hL, elbowR: eR, handR: hR };
+    },
+    hang: (t) => ({ pelvis: [0.02, 0.53], chest: [0.06, 0.8], neck: [0.07, 0.85], head: [0.06, 0.92],
+      kneeL: [0.07, 0.29], ankleL: [0.03 + 0.01 * Math.sin(t * 2), 0.05], toeL: [0.1, 0.03],
+      kneeR: [0.05, 0.29], ankleR: [0.01, 0.06], toeR: [0.08, 0.04],
+      elbowL: [0.11, 1.02], handL: [0.16, 1.18], elbowR: [0.11, 1.02], handR: [0.16, 1.18] }),
+  };
+  const poseW = { slide: 0, swim: 0, hang: 0 };   // (radio del ovillo: el centro va a esta altura y rueda sin patinar)
   const arm = [{ swing: 0, out: 0.12, bend: 0.3 }, { swing: 0, out: 0.12, bend: 0.3 }];
   // pies: dónde está el tobillo proyectado al piso; si apoya; si está en el aire, de dónde salió y cuánto lleva
   const feet = [0, 1].map((i) => ({ side: i ? -1 : 1, pos: new THREE.Vector3(), planted: true, from: new THREE.Vector3(),
@@ -88,7 +111,7 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     f.pos.y = THREE.MathUtils.lerp(f.from.y, f.goal.y, k) + Math.sin(Math.PI * s) * lift;
   }
 
-  function update(dt, { position, velocity, onFloor, crouch: crouched = false, roll = null, dash = 0 }) {
+  function update(dt, { position, velocity, onFloor, crouch: crouched = false, roll = null, dash = 0, pose = null, face = null }) {
     time += dt;
     body.copy(position);
     const vx = velocity.x, vz = velocity.z, flat = Math.hypot(vx, vz);
@@ -100,6 +123,10 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     if (flat > 0.3) {
       const want = Math.atan2(vx, vz);
       heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * (1 - Math.exp(-10 * dt));
+    }
+    if (face && flat <= 0.3) {
+      const want = Math.atan2(face.x, face.z);
+      heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * (1 - Math.exp(-14 * dt));
     }
     fwd.set(Math.sin(heading), 0, Math.cos(heading));
     right.crossVectors(fwd, UP);
@@ -278,6 +305,10 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     }
 
     if (roll != null || rolling != null) tuck(roll);
+    for (const name in poseW) {
+      poseW[name] = approach(poseW[name], pose === name ? 1 : 0, pose === name ? 12 : 7, dt);
+      if (poseW[name] > 0.001) posed(POSES[name](time), smooth(poseW[name]));
+    }
     draw();
   }
 
@@ -306,6 +337,21 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     }
   }
 
+  /** Lleva las articulaciones hacia una pose de POSES (`w` de 0 a 1); las de L/R que faltan salen de su par. */
+  function posed(pose, w) {
+    const put = (name, [f, u], sideW = 0) => {
+      tv.copy(body).addScaledVector(fwd, f * h).addScaledVector(UP, u * h).addScaledVector(right, sideW);
+      J[name].lerp(tv, w);
+    };
+    for (const name of ['pelvis', 'chest', 'neck', 'head']) put(name, pose[name]);
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 'R' : 'L', sd = -side(i);
+      put(`hip${s}`, pose.pelvis, sd * HIP_W);
+      put(`shoulder${s}`, pose.chest, sd * SHOULDER_W);
+      for (const [j, wide] of [['knee', 0.06], ['ankle', 0.055], ['toe', 0.055], ['elbow', 0.13], ['hand', 0.1]]) put(`${j}${s}`, pose[`${j}${s}`], sd * wide * h);
+    }
+  }
+
   function draw() {
     SEGMENTS.forEach(([a, b, r], k) => {
       tmp.subVectors(J[b], J[a]);
@@ -331,6 +377,8 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     update,
     /** En qué anda (para medir): quieto, caminar, correr o aire. */
     get state() {
+      const p = Object.keys(poseW).find((k) => poseW[k] > 0.5);
+      if (p) return { slide: 'deslizarse', swim: 'nadar', hang: 'colgado' }[p];
       return rolling != null ? 'rodar' : dashing > 0.5 ? 'dash' : air > 0.5 ? 'aire' : low > 0.5 ? 'agachado'
         : speed < 0.25 ? 'quieto' : run > 0.5 ? 'correr' : 'caminar';
     },

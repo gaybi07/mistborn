@@ -8,6 +8,11 @@
 // Agacharse (crouch alterna): la cápsula baja a CROUCH_HEIGHT y anda a CROUCH_SPEED; no se para si no hay lugar.
 // Rodar (roll en el piso): ROLL_TIME s a ROLL_SPEED hacia donde pulsas (o adelante), con la cápsula a ROLL_HEIGHT.
 // En el aire, roll es un dash: un empujón de DASH_TIME s, uno por salto; y si tocas el piso enseguida, rueda.
+// Deslizarse: crouch corriendo a más de SLIDE_MIN_SPEED; se mueve como la voltereta.
+// Nadar: donde el agua (waterAt) cubre más de SWIM_DEPTH, flota con los pies SWIM_FLOAT bajo la superficie y anda a
+// SWIM_SPEED de correr; saltando sale.
+// Bordes: en el aire, yendo contra una pared con un borde a mano (LEDGE_REACH sobre los pies, libre arriba y con lugar
+// para pararse), se cuelga con los pies HANG_DROP abajo; adelante o saltar trepa en CLIMB_TIME s, atrás o roll suelta.
 //   ctl.position (los pies), ctl.velocity, ctl.onFloor, ctl.groundAt(x, z), ctl.cast(origen, dirección, largo)
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
@@ -23,6 +28,9 @@ const SUBSTEP = 1 / 240;   // (a 15 m/s de caída son 6 cm por paso: no cruza un
 const CROUCH_HEIGHT = 1.15, CROUCH_SPEED = 0.2 * RUN;         // CROUCH_SPEED de player.gd
 const ROLL_HEIGHT = 0.9, ROLL_SPEED = 7.5, ROLL_TIME = 0.75;   // roll_speed, roll_duration
 const DASH_SPEED = 8, DASH_TIME = 0.22, ROLL_BUFFER = 0.35;    // air_dash_speed, DASH_TIME, _roll_buffer
+const SLIDE_MIN_SPEED = 4;
+const SWIM_DEPTH = 1.3, SWIM_FLOAT = 0.1, SWIM_SPEED = 0.4;
+const LEDGE_REACH = [1.6, 2.6], HANG_DROP = 2.0, CLIMB_TIME = 0.65;   // (Godot agarra desde 1 m: colgado, los pies quedaban bajo el piso)
 const SNAP = 0.3;          // bajando un escalón o una loma, sigue pegado al suelo si está a menos de esto
 const STEP_UP = 0.35;      // sube solo un escalón de hasta esto; más alto hay que saltar
 
@@ -38,7 +46,7 @@ function buildBVH(meshes) {
   return new MeshBVH(mergeGeometries(parts));
 }
 
-export function createController({ heightAt, meshes = [], start = new THREE.Vector3() }) {
+export function createController({ heightAt, waterAt = () => null, meshes = [], start = new THREE.Vector3() }) {
   const bvh = buildBVH(meshes);
   const position = start.clone(), velocity = new THREE.Vector3();
   const seg = new THREE.Line3(), box = new THREE.Box3(), triPt = new THREE.Vector3(), capPt = new THREE.Vector3();
@@ -50,6 +58,8 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
   let onFloor = false, walkT = 0, stillT = 0, hcap = WALK;
   let tall = HEIGHT, crouched = false, rollT = 0, rollCd = 0, rollBuffer = 0, dashT = 0, airUsed = false;
   const facing = new THREE.Vector3(0, 0, -1), rollDir = new THREE.Vector3(), dashDir = new THREE.Vector3();
+  let sliding = false, swimming = false, hanging = false, climbT = -1, ledgeCd = 0;
+  const ledge = { top: new THREE.Vector3(), normal: new THREE.Vector3() }, climbFrom = new THREE.Vector3();
 
   /** Normal del terreno en (x, z), por diferencias. */
   function terrainNormal(x, z, out) {
@@ -105,7 +115,7 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
   }
 
   function step(h) {
-    velocity.y -= GRAVITY * h;
+    if (!swimming || velocity.y > 2) velocity.y -= GRAVITY * h;
     position.addScaledVector(velocity, h);
     airT = onFloor ? 0 : airT + h;
     // (recién apoyado: contra el borde de un escalón queda colgado unos mm sobre el piso, sin tocarlo)
@@ -188,6 +198,35 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
     tall = want;
   }
 
+  /** ¿Hay un borde para colgarse adelante (`dir`)? Lo deja en `ledge`. */
+  const lv = new THREE.Vector3(), lo = new THREE.Vector3(), ld = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0), upv = new THREE.Vector3(0, 1, 0);
+  function findLedge(dir) {
+    const wall = cast(lo.copy(position).setY(position.y + 1.2), dir, RADIUS + 0.2);
+    if (!wall || Math.abs(wall.normal.y) > 0.3) return false;
+    const nh = lv.copy(wall.normal).setY(0).normalize();
+    lo.copy(wall.point).addScaledVector(nh, -0.35).setY(position.y + LEDGE_REACH[1] + 0.4);
+    const top = cast(lo, down, LEDGE_REACH[1] + 0.4 - LEDGE_REACH[0]);
+    if (!top || top.normal.y < 0.6) return false;
+    if (cast(lo.copy(top.point).setY(top.point.y + 0.1), upv, 1.8)) return false;   // libre arriba
+    ledge.top.copy(top.point);
+    ledge.normal.copy(nh);
+    // que quepa parado arriba
+    const was = lo.copy(position);
+    position.copy(top.point).addScaledVector(nh, -0.45).setY(top.point.y + 0.02);
+    const ok = fits(HEIGHT);
+    position.copy(was);
+    if (!ok) return false;
+    ledge.wall = wall.point.clone();
+    return true;
+  }
+
+  function grab() {
+    hanging = true; climbT = -1;
+    position.copy(ledge.wall).addScaledVector(ledge.normal, RADIUS + 0.07).setY(ledge.top.y - HANG_DROP);
+    velocity.set(0, 0, 0);
+    dashT = 0; rollT = 0; crouched = false;
+  }
+
   function startRoll(move) {
     rollDir.copy(move.lengthSq() > 0.01 ? move : facing).setY(0).normalize();
     rollT = ROLL_TIME;
@@ -226,22 +265,65 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
     /** El dash: 1 al empezar, baja a 0. */
     get dash() { return dashT > 0 ? dashT / DASH_TIME : 0; },
     get height() { return tall; },
+    get sliding() { return rollT > 0 && sliding; },
+    get swimming() { return swimming; },
+    /** Colgado o trepando (con cuánto lleva de la trepada, 0 a 1). */
+    get hanging() { return hanging; },
+    get climb() { return climbT >= 0 ? climbT : null; },
+    /** Hacia dónde mira colgado: la pared. */
+    get wall() { return hanging || climbT >= 0 ? lv.copy(ledge.normal).negate() : null; },
     update(dt, input, yaw) {
       // (adelante de la cámara es -z girado por yaw)
       move.set(input.x * Math.cos(yaw) - input.y * Math.sin(yaw), 0, -input.x * Math.sin(yaw) - input.y * Math.cos(yaw));
       if (move.lengthSq() > 1) move.normalize();
       let limit = walkLimit(dt, move.lengthSq() > 0.01, input.walk);
-      rollCd -= dt; rollBuffer -= dt;
+      rollCd -= dt; rollBuffer -= dt; ledgeCd -= dt;
+      // colgado y trepando: no hay física, solo el borde
+      if (hanging) {
+        if (input.jump || input.y > 0.5) { hanging = false; climbT = 0; climbFrom.copy(position); }
+        else if (input.y < -0.5 || input.roll) { hanging = false; velocity.copy(ledge.normal).multiplyScalar(2); ledgeCd = 0.5; }
+        input.jump = input.crouch = input.roll = false;
+        return;
+      }
+      if (climbT >= 0) {
+        // primero arriba pegado a la pared, después hacia adentro sobre el borde
+        climbT = Math.min(climbT + dt / CLIMB_TIME, 1);
+        const u = THREE.MathUtils.smoothstep(climbT / 0.6, 0, 1), f = THREE.MathUtils.smoothstep((climbT - 0.5) / 0.5, 0, 1);
+        lo.copy(climbFrom).setY(ledge.top.y + 0.05);
+        position.lerpVectors(climbFrom, lo, u);
+        lo.copy(ledge.top).addScaledVector(ledge.normal, -0.6).setY(ledge.top.y + 0.05);
+        position.lerp(lo, f);
+        velocity.set(0, 0, 0);
+        if (climbT >= 1) { climbT = -1; ledgeCd = 0.3; onFloor = true; airT = 0; }
+        input.jump = input.crouch = input.roll = false;
+        return;
+      }
+      const top = waterAt(position.x, position.z);
+      const wasSwimming = swimming;
+      swimming = top != null && top - heightAt(position.x, position.z) > SWIM_DEPTH && position.y < top - 0.05;
+      if (swimming) {
+        if (!wasSwimming) velocity.y *= 0.2;   // el agua frena la caída
+        crouched = false; rollT = 0; dashT = 0;
+        limit *= SWIM_SPEED;
+        if (velocity.y <= 2) {
+          // flota: un resorte hacia la superficie
+          const want = (top - SWIM_FLOAT - position.y) * 3, a = 15 * dt;
+          velocity.y += THREE.MathUtils.clamp(want - velocity.y, -a, a);
+        }
+      }
+      if (input.crouch && rollT <= 0 && onFloor && Math.hypot(velocity.x, velocity.z) > SLIDE_MIN_SPEED) {
+        startRoll(move); sliding = true; input.crouch = false;
+      }
       if (input.crouch && rollT <= 0) crouched = !crouched;
       if (crouched) limit = Math.min(limit, CROUCH_SPEED);
-      if (input.roll && rollCd <= 0) {
-        if (onFloor) startRoll(move);
+      if (input.roll && rollCd <= 0 && !swimming) {
+        if (onFloor) { startRoll(move); sliding = false; }
         else {
           rollBuffer = ROLL_BUFFER;
           if (!airUsed) { airUsed = true; dashDir.copy(move.lengthSq() > 0.01 ? move : facing).normalize(); dashT = DASH_TIME; rollCd = 0.3; }
         }
       }
-      if (onFloor) { airUsed = false; if (rollBuffer > 0 && rollT <= 0) { rollBuffer = 0; startRoll(move); } }
+      if (onFloor) { airUsed = false; if (rollBuffer > 0 && rollT <= 0) { rollBuffer = 0; startRoll(move); sliding = false; } }
       if (dashT > 0) {
         // player.gd: acelera fuerte al principio y se suaviza; la gravedad pesa un tercio y no deja caer
         const k = dashT / DASH_TIME;
@@ -256,12 +338,12 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
         if (onFloor) { velocity.x = rollDir.x * ROLL_SPEED; velocity.z = rollDir.z * ROLL_SPEED; }
         hcap = Math.max(hcap, ROLL_SPEED);
         if (input.jump && onFloor) { rollT = 0; jump(move); }
-      } else if (onFloor) {
+      } else if (onFloor || swimming) {
         target.copy(move).multiplyScalar(limit);
         const dx = target.x - velocity.x, dz = target.z - velocity.z, d = Math.hypot(dx, dz), a = GROUND_ACCEL * dt;
         if (d <= a) { velocity.x = target.x; velocity.z = target.z; } else { velocity.x += dx / d * a; velocity.z += dz / d * a; }
         hcap = Math.max(WALK, Math.hypot(velocity.x, velocity.z));
-        if (input.jump) { if (crouched && fits(HEIGHT)) crouched = false; jump(move); }
+        if (input.jump) { if (crouched && fits(HEIGHT)) crouched = false; jump(move); swimming = false; }
       } else {
         velocity.x += move.x * AIR_ACCEL * dt;
         velocity.z += move.z * AIR_ACCEL * dt;
@@ -274,6 +356,8 @@ export function createController({ heightAt, meshes = [], start = new THREE.Vect
       for (let i = 0; i < k; i++) step(dt / k);
       const fl = Math.hypot(velocity.x, velocity.z);
       if (fl > 0.3) facing.set(velocity.x / fl, 0, velocity.z / fl);
+      // en el aire contra una pared, hacia donde pulsas: ¿hay un borde?
+      if (!onFloor && !swimming && ledgeCd <= 0 && move.lengthSq() > 0.25 && findLedge(ld.copy(move).normalize())) grab();
     },
     /** ¿La cápsula está metida en alguna malla? (para el chequeo: la profundidad máxima en m) */
     inside() {

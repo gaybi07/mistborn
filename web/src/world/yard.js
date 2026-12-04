@@ -1,5 +1,6 @@
 // Un patio de prueba para el controlador (W13), hasta que haya ciudad: una pared, columnas, una escalera, una rampa,
-// cajas para saltar, un muro alto con un hueco y una viga baja. Todo apoyado en el terreno y hundido un poco para cubrir la pendiente.
+// cajas para saltar, un muro alto con un hueco, una viga baja y una
+// plataforma para colgarse. Todo apoyado en el terreno y hundido un poco para cubrir la pendiente.
 // Devuelve las mallas, para que el jugador no las atraviese.
 import * as THREE from 'three';
 import { createPaint, MAT } from '../paint.js';
@@ -41,5 +42,6 @@ export function createYard(scene, heightAt, [cx, cz]) {
   box(3.4, 0.4, 0.4, MAT.WOOD, -9, 2, { y: 1.25, sink: 0 });       // una viga a 1,25 m: se pasa agachado o rodando
   box(0.3, 1.25, 0.4, MAT.WOOD, -10.85, 2);
   box(0.3, 1.25, 0.4, MAT.WOOD, -7.15, 2);
+  box(3, 2.2, 3, MAT.STONE, -9, -5);                                   // una plataforma de 2,2 m: para colgarse y trepar
   return meshes;
 }
