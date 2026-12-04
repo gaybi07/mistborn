@@ -18,6 +18,8 @@ const PLAYER_FEAR := 3.5
 
 var task := ""
 var route := Vector3.ZERO
+## Uno de Art.RIGIFY_WORKERS: trabaja con los clips de ActionForge (Art.WORK_CLIPS). Vacío: el skaa del Mistborn.
+var model := ""
 var rig: ModelRig
 
 var _crate: MeshInstance3D
@@ -33,7 +35,13 @@ func _ready() -> void:
 	add_to_group(&"map_npc")
 	if task == "" and route == Vector3.ZERO:
 		task = TASKS.pick_random()
-	rig = Art.skaa_rig()
+	if model == "" and randf() < 0.5:
+		model = Art.RIGIFY_WORKERS.pick_random()
+	if model != "":
+		rig = Art.meshy_rig(model)
+		rig.anim_overrides.merge(Art.WORK_CLIPS, true)
+	else:
+		rig = Art.skaa_rig()
 	add_child(rig)
 	_start = position
 	if route != Vector3.ZERO:
@@ -97,6 +105,7 @@ func _flee() -> void:
 	var c := Citizen.new()
 	c.skaa = true
 	c.skaa_model = rig.model_path
+	c.meshy_model = model  # los de Rigify siguen con su cuerpo
 	c.stay_in_plaza = false
 	c.home = global_position
 	c.position = position + Vector3.UP * 0.05

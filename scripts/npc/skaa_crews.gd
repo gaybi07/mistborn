@@ -55,6 +55,7 @@ func _ready() -> void:
 	var rig := Art.skaa_rig()
 	var paths: Array = Art.SKAA_MODELS + [SkaaGirl.MODEL, rig.retarget_from, rig.extra_donors[0][0], ModelKit.path("props/Cart")]
 	rig.free()
+	paths.append(Art.AF_WORK)
 	for who: String in Art.NOBLES + Art.SKAA_PEOPLE:
 		paths.append(who if who.begins_with("res://") else Art.MESHY % who)
 	for spec: Dictionary in CREWS.values():

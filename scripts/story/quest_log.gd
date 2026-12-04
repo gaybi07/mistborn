@@ -44,6 +44,13 @@ static var seen_places: Dictionary = {}
 static var revision := 0
 
 
+## A quién reemplazó el kandra (Story.KANDRA_HOSTS): se sortea la primera vez y queda guardado con la partida.
+static func kandra_host() -> String:
+	if not outcome.has("kandra_host"):
+		outcome["kandra_host"] = Story.KANDRA_HOSTS.pick_random()
+	return outcome["kandra_host"]
+
+
 static func reset() -> void:
 	done.clear()
 	locked.clear()

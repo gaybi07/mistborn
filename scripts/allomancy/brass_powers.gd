@@ -27,9 +27,9 @@ func soothing(pos: Vector3) -> bool:
 func _use(id: StringName) -> bool:
 	match id:
 		&"brass_calm":
-			return _on_target(id, func(n: Npc) -> bool: return n.soothe_for(SkillTree.BRASS_CALM_TIME * scale(id)), "Calma", "clear_mind")
+			return _on_target(id, func(n: Npc) -> bool: return n.soothe_for(SkillTree.BRASS_CALM_TIME * scale(id)), "Calma", "brass_calm")
 		&"brass_dishearten":
-			return _on_target(id, func(n: Npc) -> bool: return n.dishearten_for(SkillTree.BRASS_DISHEARTEN_TIME * scale(id)), "Desaliento", "field")
+			return _on_target(id, func(n: Npc) -> bool: return n.dishearten_for(SkillTree.BRASS_DISHEARTEN_TIME * scale(id)), "Desaliento", "brass_dishearten")
 		&"brass_yield":
 			return _yield()
 		&"brass_crowd":
@@ -65,7 +65,7 @@ func _yield() -> bool:
 	if not npc.yield_to(player, SkillTree.BRASS_YIELD_XP):
 		player.notice.emit("Lo resiste")
 		return false
-	_fx(npc, "burn_focus")
+	_fx(npc, "brass_yield")
 	player.notice.emit("Se rinde")
 	return true
 
@@ -75,7 +75,7 @@ func _crowd() -> bool:
 	for n in _cone(SkillTree.BRASS_CROWD_RANGE * scale(&"brass_crowd"), deg_to_rad(40.0)):
 		if n.soothe_for(SkillTree.BRASS_CROWD_TIME * scale(&"brass_crowd")):
 			count += 1
-	player.rig.play_skill("field", 1.2)
+	player.rig.play_skill("brass_crowd", 1.2)
 	AirFx.wave(get_tree().current_scene, player.chest_position() + player.aim_direction() * 3.0, 4.0, _color(), 0.6, 0.03, null, true)
 	player.notice.emit("Sosegar: %d se calman" % count)
 	return true

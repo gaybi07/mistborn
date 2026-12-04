@@ -44,7 +44,11 @@ const STATES := {
 	"roll": ["Roll_Dodge"], "dodge_left": ["Stand_Dodge"], "dodge_right": ["Stand_Dodge"],
 	"slide": ["slide_light"], "swim": ["Swim_Forward"], "swim_idle": ["Swim_Idle"], "down": ["Dead"],
 	"block": ["Block5"], "block_shield": ["Block3"], "block_shield_hit": ["Block3"],  # Block5 dejaba el escudo al costado
-	"attack_fist": ["Punch_Combo"], "attack_fist_1": ["Punch_Combo"], "attack_fist_2": ["Punch_Combo_2"],
+	# Puños: jab izquierdo y cross derecho (Punch_Combo), otro jab izquierdo (punch_jab de ActionForge) y remate con una
+	# patada alta (Step_in_High_Kick). El tercero era un tramo de Punch_Combo_2: la mano no pasaba de la guardia
+	# (33-46 cm adelante contra 37 de la guardia), revoleaba el brazo por encima de la cabeza y daba un paso largo;
+	# se veía como una ráfaga de manotazos (pedido de Gabi, 21/11).
+	"attack_fist": ["Punch_Combo"], "attack_fist_1": ["Punch_Combo"], "attack_fist_2": ["punch_jab"],
 	"attack_fist_3": ["Step_in_High_Kick"],
 	"attack_sword": ["Weapon_Combo"], "attack_sword_1": ["Weapon_Combo"], "attack_sword_2": ["Weapon_Combo_2"], "attack_sword_3": ["Charged_Slash"], "attack_sword_4": ["Weapon_Combo"],
 	"attack_shield": ["Weapon_Combo_1"], "attack_shield_1": ["Weapon_Combo_1"], "attack_shield_2": ["Shield_Push_Left"],
@@ -58,6 +62,27 @@ const STATES := {
 	
 	"roll_slide": ["slide_light"], "dash": ["Roll_Dodge"],
 	"stop": ["Sprint_and_Sudden_Stop"],  # frenar desde la carrera con el pie que toca (ver ModelRig._start_stop)
+	# Feruquimia (L14-L15, ver Feruchemy): los poderes de cuerpo entero, con clips de Vin.glb y HeroMixamoXBot elegidos
+	# en hojas de cuadros sobre Vin (03/12).
+	# Caída de plomo: "Dive Down and Land 2", desde que toca el piso (17 %, aterrizaje de héroe con el brazo arriba)
+	# hasta que se termina de parar (62 %).
+	"feru_lead_land": ["Dive_Down_and_Land_2"],
+	# Ancla: "Angry Ground Stomp 2", se planta con un pisotón (pie derecho al 36 %).
+	"feru_anchor": ["Angry_Ground_Stomp_2"],
+	# Paso veloz: "Pull Heavy Start" de Mixamo, el cuerpo inclinado hacia adelante como arrancando un pique.
+	"feru_steel_dash": ["pull_heavy_start_mx"],
+	# Agarre: "Over Shoulder Throw": con el brazo ya estirado agarrando (25 %), lo sube por encima del hombro y lo tira
+	# (76 %). Desde el 15 % y en 1,2 s iba al tope (2,4×) y la mano saltaba a 10 m/s: ahora en 1,8 s. Termina al 79 %:
+	# después se agacha y la suela se hundía 8 cm. El pie apoyado patina ~0,4 m/s (el paso del clip; feet_check).
+	"feru_grab": ["Over_Shoulder_Throw"],
+	# Empujón de gigante: "Skill 02": las dos manos adelante de golpe (pico de la mano al 75 %).
+	"feru_shove": ["Skill_02"],
+	# Siesta: "Sit Cross Legged on Floor", sentada con las piernas cruzadas (se queda en el último cuadro).
+	"feru_nap": ["Sit_Cross_Legged_on_Floor"],
+	# Segunda vida (oro): "Push Up to Idle", se levanta del piso boca abajo (después de "down") hasta pararse.
+	"feru_rise": ["push_up_to_idle"],
+	# Cerrar heridas: el final de "Catching Breath", agachada con las manos en las rodillas, recuperando el aire.
+	"feru_mend": ["Catching_Breath"],
 }
 
 ## fly_rise (subiendo): Idle Loop de ActionForge retocado (brazos -48° afuera y -18° atrás, cabeza +25°, postura -8°),
@@ -69,7 +94,10 @@ const STATES := {
 ## Los combos se reparten entre los pasos del combo.
 const CUTS := {
 	"jump": [0.12, 0.6], "land": [0.62, 1.0], "climb": [0.2, 0.5],
-	"attack_fist": [0.1, 0.38, 0.27], "attack_fist_1": [0.38, 0.7, 0.51], "attack_fist_2": [0.28, 0.55, 0.42], "attack_fist_3": [0.0, 0.8, 0.4],
+	"attack_fist": [0.1, 0.38, 0.27], "attack_fist_1": [0.38, 0.7, 0.51], "attack_fist_2": [0.1, 0.6, 0.23],
+	# Patada: el pie llega a 72 cm adelante y 1,2 m de alto al 40 %; corta al 62 % (antes 80 %): después baja la pierna
+	# saltando en un pie con los brazos abiertos, y el fundido a la guardia ya la baja.
+	"attack_fist_3": [0.0, 0.62, 0.38],
 	"attack_sword": [0.05, 0.27, 0.18], "attack_sword_1": [0.27, 0.47, 0.35], "attack_sword_2": [0.12, 0.38, 0.245], "attack_sword_3": [0.2, 0.8, 0.55], "attack_sword_4": [0.47, 0.9, 0.61],
 	"attack_shield": [0.08, 0.35, 0.23], "attack_shield_1": [0.35, 0.58, 0.48], "attack_shield_2": [0.1, 0.6, 0.3],
 	"attack_daggers": [0.05, 0.7, 0.35], "attack_daggers_1": [0.27, 0.44, 0.35], "attack_daggers_2": [0.44, 0.75, 0.52],
@@ -79,6 +107,9 @@ const CUTS := {
 	"pickup": [0.2, 0.7],
 	"jump_crouch": [0.12, 0.55], "jump_double": [0.12, 0.8], "fly_launch": [0.1, 0.45], "slam": [0.1, 0.95, 0.55],
 	"roll_slide": [0.05, 0.85], "dash": [0.25, 0.8],
+	# Feruquimia (ver STATES).
+	"feru_lead_land": [0.17, 0.62], "feru_anchor": [0.15, 0.55, 0.36], "feru_steel_dash": [0.45, 0.75],
+	"feru_grab": [0.25, 0.79, 0.76], "feru_shove": [0.45, 0.82, 0.75], "feru_rise": [0.0, 0.85], "feru_mend": [0.62, 0.95],
 }
 
 ## Estados que se quedan quietos en un cuadro del clip: el aire no tiene un clip que se repita. Fracción del clip.
@@ -131,4 +162,54 @@ const SKILLS := {
 	"mass_yank": ["magic_pull_blast_mx", 0.15, 0.52, 0.48],
 	# Furia: "Roar": se encorva, abre los brazos hacia atrás y ruge (pecho 34° adelante).
 	"fury": ["roar_mx", 0.15, 0.85, 0.35],
+	# G19: los pedidos de Lucho para cinc y latón (tabla en docs/TAREAS.md), con clips que ya estaban, medidos con
+	# arm_measure (mano: -z es adelante). El cuarto valor es el pico de la mano, cuando sale el efecto.
+	# Ira: "Angry Point": el brazo derecho doblado y tenso adelante, a la altura del pecho (20 %).
+	"zinc_fury": ["angry_point_mx", 0.05, 0.45, 0.2],
+	# Pánico: "Magic Pull Clap": sube los brazos abiertos y los tira juntos adelante de golpe (60 %).
+	"zinc_panic": ["magic_pull_clap_mx", 0.4, 0.75, 0.6],
+	# Avaricia: el principio de "Over Shoulder Throw" (10-35 %): estira el brazo adelante y suelta la moneda, derecha y
+	# despreocupada (pico de la mano al 20 %, 4,4 m/s), a su velocidad. Antes era "Coin Throw" de ActionForge (un tajo de
+	# espada retocado): se doblaba casi 90° con la cabeza a la cintura y la mano llegaba a 13 m/s. "Female Crouch Pick
+	# Throw Forward" también se doblaba (el clip agacha las rodillas y el gesto solo copia la espalda) (03/12).
+	"zinc_greed": ["Over_Shoulder_Throw", 0.1, 0.35, 0.2, 1.0],
+	# Domar: "Reaching Out": la mano derecha se estira hacia adelante y sube hasta el pecho, ofreciendo (70 %).
+	"zinc_tame": ["reaching_out_mx", 0.2, 0.9, 0.7],
+	# Tormenta de emociones: "Burst Open": cierra los brazos y los abre de golpe hasta los costados (50 %).
+	"zinc_storm": ["burst_open_mx", 0.05, 0.65, 0.5],
+	# Calma: el mismo "Reaching Out", hasta que la palma queda adelante (no hay uno que la baje despacio).
+	"brass_calm": ["reaching_out_mx", 0.2, 0.8, 0.6],
+	# Desaliento: "Grip and Throw Down": levanta la mano y la tira hacia abajo y atrás, con desdén (78 %). A 1,3× fijo:
+	# en 1,2 s iba a 1,76× y la mano saltaba a 9-10 m/s contra 4 de los cuadros vecinos (03/12).
+	"brass_dishearten": ["Grip_and_Throw_Down", 0.45, 0.9, 0.78, 1.3],
+	# Rendición: "Spell Simple Enter" de ActionForge: el brazo izquierdo se estira firme adelante (80 %), a 0,7.
+	"brass_yield": ["spell_simple_enter", 0.0, 1.0, 0.8, 0.7],
+	# Sosegar multitud: "Push Forward and Stop": las dos manos adelante y después bajan (80 %).
+	"brass_crowd": ["Push_Forward_and_Stop", 0.1, 0.9, 0.8],
+	# Feruquimia (L14-L15, ver Feruchemy). Los que se parecen a uno que ya estaba usan ese mismo (Feruchemy.GESTURE):
+	# las mentes, encender metal; Golpe de yunque y Mano ardiente, apretar el puño (pewter_flex); Rastro y Recordar
+	# camino, señalar (hunter_mark); Ecolocación, el aplauso (zinc_panic); Plan rápido y Memoria del guardador, pensar
+	# (tin_focus); Mente en llamas, las manos a la cabeza (clear_mind); Ola de calor, abrir los brazos (zinc_storm).
+	# Los demás, clips de HeroMixamoXBot y Vin.glb medidos con peaks (pico de la mano) sobre Vin:
+	# Sentidos dormidos: "Standing Yell": se tapa los oídos con las dos manos (20-50 %).
+	"feru_dull": ["standing_yell_mx", 0.2, 0.5, 0.3],
+	# Oído lejano: "Look Around Body": se lleva la mano a la oreja (15-33 %); el clip es lento (13 s), va acelerado.
+	"feru_eavesdrop": ["look_around_body_mx", 0.15, 0.33, 0.25],
+	# Masa imparable: "Sword Shout": levanta el brazo como para cargar (pico al 19 %).
+	"feru_juggernaut": ["Sword_Shout", 0.12, 0.35, 0.19],
+	# Coloso: "Taunt Flex": abre los brazos y saca músculo (36 %).
+	"feru_colossus": ["taunt_flex_mx", 0.2, 0.6, 0.36],
+	# Manos rápidas: "Fighting Idle": sube los puños a la guardia.
+	"feru_hands": ["fight_idle_mx", 0.0, 0.3, 0.1],
+	# Horno: "Yelling Out": se inclina y grita con los brazos atrás.
+	"feru_furnace": ["yelling_out_mx", 0.15, 0.5, 0.3],
+	# Despertar: "Shaking It Off": se sacude.
+	"feru_wake": ["shaking_it_off_mx", 0.25, 0.6, 0.4],
+	# Ojo abierto: "Alert Quick Turn Right": gira alerta (36 %).
+	"feru_open_eye": ["Alert_Quick_Turn_Right", 0.3, 0.8, 0.36],
+	# Años de golpe: el principio de "Catching Breath": se acomoda los hombros y los brazos. Del 15 al 45 % iba 2,3×
+	# más rápido y la mano saltaba a 8 m/s (vecinos 3): un tramo más corto, a 1,2×.
+	"feru_shake": ["Catching_Breath", 0.18, 0.34, 0.27],
+	# Juventud plena: "Motivational Cheer": los dos brazos arriba (52 %).
+	"feru_youth": ["Motivational_Cheer", 0.4, 0.62, 0.52],
 }

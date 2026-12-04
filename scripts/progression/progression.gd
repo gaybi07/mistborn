@@ -34,6 +34,8 @@ static var slot_skills: Array[StringName] = []
 static var slot_keys: Array[int] = []
 ## Nivel de cada poder (id -> 0..SkillTree.max_level). Falta = 0.
 static var skill_levels: Dictionary = {}
+## Feruquimia: segundos guardados en la mente de cada metal (ver Feruchemy). Se guardan con la partida.
+static var feru_charge: Dictionary = {}
 static var _loaded := false
 ## Sube cada vez que el progreso cambia (los clientes lo usan para reenviarlo al servidor).
 static var revision := 0
@@ -47,6 +49,7 @@ static func _static_init() -> void:
 static func reset() -> void:
 	level = 1
 	xp = 0
+	feru_charge.clear()
 	_start_skills()
 	reset_slots()
 
@@ -340,6 +343,9 @@ static func load_progress() -> void:
 		slot_skills[i] = StringName(cfg.get_value("ranuras", "habilidad_%d" % i, ""))
 		slot_keys[i] = int(cfg.get_value("ranuras", "tecla_%d" % i, DEFAULT_SLOT_KEYS[i]))
 	coin_key = int(cfg.get_value("ranuras", "tecla_moneda", DEFAULT_COIN_KEY))
+	feru_charge.clear()
+	for key: String in (cfg.get_section_keys("feruquimia") if cfg.has_section("feruquimia") else PackedStringArray()):
+		feru_charge[StringName(key)] = maxf(float(cfg.get_value("feruquimia", key)), 0.0)
 	# Un archivo editado a mano no puede dar más de lo que pagan los puntos ni saltear requisitos.
 	if not is_valid():
 		_start_skills()
@@ -378,4 +384,6 @@ static func save() -> void:
 		cfg.set_value("ranuras", "tecla_%d" % i, slot_keys[i])
 	cfg.set_value("ranuras", "tecla_moneda", coin_key)
 	cfg.set_value("ranuras", "version", 5)
+	for metal: StringName in feru_charge:
+		cfg.set_value("feruquimia", String(metal), snappedf(float(feru_charge[metal]), 0.1))
 	cfg.save(save_path)

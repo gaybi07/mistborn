@@ -27,6 +27,8 @@ const MOUNTAINS := [
 
 var _rng := RandomNumberGenerator.new()
 var _segments: Array = []  # [Vector2 a, Vector2 b]
+## El camino de cada puerta, tal como se armó (G26: por acá andan las carretas, ver Wagons).
+static var road_of := {}
 var _trees: Array = []  # [Vector2 posición, tipo (0 árbol muerto alto, 1 bajo y torcido, 2 arbusto seco), escala]
 
 
@@ -80,6 +82,7 @@ func _roads() -> Array:
 				break
 			road.append(cur)
 		out.append(road)
+		road_of[g[0]] = road
 		if g[0] == "Puerta Sur":
 			var start: Vector2 = road[1]
 			out.append([start, start.lerp(FOREST_CENTER, 0.5) + Vector2(20, -10), FOREST_CENTER + Vector2(-120, 60)])

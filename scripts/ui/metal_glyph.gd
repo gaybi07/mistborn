@@ -11,6 +11,11 @@ class_name MetalGlyph
 ## Dibuja el símbolo de `metal` centrado en `c` dentro de un círculo de radio `r`.
 static func draw(ci: CanvasItem, metal: StringName, c: Vector2, r: float, color: Color, w := 2.0) -> void:
 	match metal:
+		&"gold":  # solo feruquimia: un sol (la salud)
+			ci.draw_arc(c, r * 0.38, 0.0, TAU, 20, color, w, true)
+			for k in 8:
+				var d := Vector2.from_angle(TAU * k / 8.0)
+				ci.draw_line(c + d * r * 0.55, c + d * r * 0.8, color, w * 0.8, true)
 		&"steel":
 			_arrow(ci, c + Vector2(0, r * 0.55), c + Vector2(0, -r * 0.6), r * 0.32, color, w)
 			ci.draw_line(c + Vector2(-r * 0.4, r * 0.55), c + Vector2(r * 0.4, r * 0.55), color, w, true)

@@ -1,6 +1,7 @@
 extends Node
 ## Registra las acciones de entrada por código (así no hace falta tocar el Mapa de Entrada)
-## y cambia de escenario: Ctrl+F1 ciudad, Ctrl+F2 arena, Ctrl+F6 sala de combate, Ctrl+F7 pista de navegación.
+## y cambia de escenario: Ctrl+F1 ciudad, Ctrl+F2 arena, Ctrl+F6 sala de combate, Ctrl+F7 pista de navegación,
+## Ctrl+F9 sala de animaciones.
 ## Las teclas de metales (F1 a F9) se leen directamente en player.gd.
 
 
@@ -20,6 +21,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		scene = "res://scenes/nav_course.tscn"
 	elif event.keycode == KEY_F8:
 		scene = "res://scenes/skill_room.tscn"
+	elif event.keycode == KEY_F9:
+		scene = "res://scenes/anim_room.tscn"
 	if scene != "" and get_tree().current_scene.scene_file_path != scene:
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file(scene)

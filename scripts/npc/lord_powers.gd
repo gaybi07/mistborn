@@ -22,7 +22,10 @@ const POWERS := [
 	{"name": "Lanza de acero", "phase": 1, "kind": "strip", "anim": "mage_soell_cast_3", "dur": 2.2, "warn": 1.2, "metal": "steel",
 			"length": 30.0, "width": 1.4, "damage": 1.8, "push": 14.0, "range": [6.0, 28.0], "cooldown": 13.0},
 	# ---- Hierro
-	{"name": "Tirón de hierro", "phase": 1, "kind": "pull", "anim": "Left_Slash", "dur": 2.0, "warn": 0.6, "metal": "iron",
+	# G18 (P24): el tirón con el gesto del tirón del jugador (HeroClips.SKILLS iron_pull: estira el brazo y tira hacia
+	# sí); antes era un tajo de espada (Left_Slash). Empuje (las dos manos adelante, como steel_push) y Mente de oro
+	# (Catching_Breath, en vez de la caminata renga) ya estaban.
+	{"name": "Tirón de hierro", "phase": 1, "kind": "pull", "anim": "mage_soell_cast_3", "dur": 2.0, "warn": 0.9, "metal": "iron",  # tira a 0,9 s: el pico de la mano
 			"push": 14.0, "range": [5.0, 16.0], "cooldown": 11.0},
 	{"name": "Gancho", "phase": 1, "kind": "leap", "anim": "ninjajump_start", "dur": 2.2, "warn": 1.3, "air": 0.7, "metal": "iron",
 			"radius": 3.0, "damage": 1.3, "push": 10.0, "count": 1, "range": [8.0, 20.0], "cooldown": 14.0},

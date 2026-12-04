@@ -21,7 +21,7 @@ rama y merge).
 - **Lucho:** poderes, árboles de habilidades (alomancia y feruquimia), progresión y red.
 - **Gabi:** escenarios, NPC, historia y misiones, modelos y animaciones. **Desde 2026-12-03 todas las tareas pendientes
   quedan a cargo de Gabi** (salvo animación, modelos y revisiones, que pasan a Fabri el 2026-12-04), también las de Lucho (L13-L21), y el foco es la alomancia: el generador de habilidades
-  (G31-G35). La feruquimia y el trabajo local sin subir quedan en espera (ver la sección de Lucho).
+  (G31-G35). La feruquimia y el trabajo local de Gabi se subieron el 2026-12-04: falta revisarlos (ronda 3).
 - **Fabri** (se suma el 2026-12-04): pulir animaciones y lo que ya existe: revisar animaciones, modelos y gráficos,
   y hacer los modelos que faltan. Prefijo `fabri/`, tareas F… (ver [Fabri](#fabri)).
 - **Ramas:** cada tarea va en su propia rama que sale de `develop`: `lucho/<tarea>` o `gabi/<tarea>` (por ejemplo
@@ -87,16 +87,19 @@ en `SKILLS` y `LAYOUTS`, y pedido de animación para cada activa. Al terminar, e
 
 **Desde 2026-12-03, L13 a L21 las hace Gabi** (pedido de Gabi). Conservan el número L…; las ramas van con `gabi/`.
 
-### 3. Feruquimia básica (⏸️ en espera desde 2026-12-03)
+### 3. Feruquimia básica
 
-La feruquimia quedó diseñada y programada en local (10 metales, 49 poderes, el oro incluido) y guardada sin subir, a
-pedido de Gabi: se retoma más adelante. El foco ahora es la alomancia (G31-G35).
+Diseñada y programada (10 metales, 49 poderes, el oro incluido): `docs/arbol-de-feruquimia.md`,
+`scripts/feruchemy/`. Se prueba en la sala de pruebas (Ctrl+F8, F10 → Feruquimia) y con `tools/feruchemy/feru_check.gd`.
+Subida a develop el 2026-12-04 sin jugarla: va en la ronda 3. El foco sigue siendo la alomancia (G31-G35).
 
-- [ ] ⏸️ **L13. Diseño.** Qué guarda y qué gasta cada metal (mentes de metal), qué se ve en pantalla y cómo se
+- [x] ✅ **L13. Diseño.** Qué guarda y qué gasta cada metal (mentes de metal), qué se ve en pantalla y cómo se
   recarga. Cualquier personaje puede usarla, con los mismos puntos que la alomancia. Va en
-  `docs/arbol-de-feruquimia.md`; se revisa con Gabi antes de programar.
-- [ ] ⏸️ **L14. Feruquimia: primeros metales** (los que salgan de L13).
-- [ ] ⏸️ **L15. Feruquimia: el resto de los metales.**
+  `docs/arbol-de-feruquimia.md`; se revisa con Gabi antes de programar. — *aprobado por Gabi 2026-12-03 (los metales
+  de la alomancia y el oro); en develop desde 2026-12-04*
+- [x] 🧪 **L14. Feruquimia: primeros metales** (los que salgan de L13). — *programada junto con L15, con gestos de
+  clips reales; en develop desde 2026-12-04, falta revisar (ronda 3)*
+- [x] 🧪 **L15. Feruquimia: el resto de los metales.** — *ver L14*
 
 ### 4. Combinados
 
@@ -291,8 +294,9 @@ aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
   - [ ] el Mercado (noreste): vendedores en los ocho puestos, guardias a los costados;
   - [ ] los barrios ricos (Noble, Mercantil, mercaderes, Laderas): grupos de 4 que pasean, casi todos nobles;
   - [ ] los barrios obreros y la aldea: vuelven las cuadrillas skaa trabajando (estaban apagadas desde el 4/11);
-  - [ ] los 13 que llegaron sin rig (skaa, nobles y el guardia) usan el esqueleto del Mistborn: ¿caminan bien? ¿los
-    brazos, que venían en A, se ven bien al moverse?
+  - [ ] los 13 que llegaron sin rig (skaa, nobles y el guardia imperial) están **fuera del juego desde el 18/11**,
+    hasta decidir cómo riggearlos (los riggeados por rig_like_mistborn siguen en `assets/skaa`; ver `Art.SKAA_MODELS`).
+    Los guardias de la plaza y del mercado son soldados mientras tanto.
   - [ ] los FPS: en esta máquina la plaza bajó de 41 a 30 y el mercado de 51 a 38 (de 11 a 33 personas). ¿Se
     juega bien? Si no, bajar gente o animar más lento a los que están lejos.
 
@@ -349,6 +353,26 @@ aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
   - [ ] los árboles y troncos de afuera cambiaron de lugar (los caminos nuevos usan la misma semilla): que no tapen
     nada; los FPS mirando la muralla de lejos.
 
+### Ronda 3 (abierta desde 2026-12-04)
+
+Lo que Gabi tenía hecho en local y se subió de una vez el 2026-12-04, sin jugarlo. La revisa Fabri (F4-F7) salvo la
+feruquimia, que es de Gabi.
+
+- [ ] **Sala de animaciones** (Ctrl+F9, o Esc → Ir a → Animaciones): hoy solo Vin (`ONLY_VIN` en
+  `scripts/training/anim_room.gd`). Recorrer cada combo, salto, caída, rodada, poder y estado; el muñeco recibe los
+  golpes. Revisar el combo de puños nuevo (jab, cross, jab y patada alta).
+- [ ] **Feruquimia (L13-L15)**: sala de pruebas (Ctrl+F8) → F10 → Feruquimia, cada metal: guardar (mantener), sacar
+  (toque), sacar fuerte (doble toque) y cada poder; la pestaña Feruquimia en K y la carga en el HUD. Sus gestos se ven en
+  la sala de animaciones ("Feruquimia: …").
+- [ ] **Gestos de cinc y latón (G19)**: los 9 de la tabla de pedidos, en la sala de pruebas (cinc y latón).
+- [ ] **G30. Conversaciones sin frenar el juego.**
+- [ ] **Peleadores nuevos** (Mayús+F7 los trae de a uno): Violento y Lanzamonedas (G10), Yomen (G11), koloss jefe (G14),
+  kandra (G15), Kelsier y Vin como aliados o rivales (G17) y los poderes del Lord (G18).
+- [ ] **Nena skaa con textura (G12)** y **colores de capa (G16)**.
+- [ ] **Modelos propios** del foso de ceniza (G20), de los pueblos con los animales en los corrales (G23) y carretas
+  (G26).
+- [ ] **FPS** con la gente en la plaza (`tools/world/npc_cost_check.gd`) y los trabajadores con Rigify.
+
 ### Lo que dependía de la progresión de Lucho (hecho en G22)
 
 L1-L5 ya están en develop. Lo de este lado quedó así (revisar en la ronda 2):
@@ -369,9 +393,9 @@ Se suma el 2026-12-04 para **pulir animaciones y lo que ya existe**: revisar ani
 los modelos que faltan. Las reglas de animación están en `CLAUDE.md` (solo clips reales, probar sobre Vin, medir con
 `tools/anim_check/`). Prefijo de ramas `fabri/`.
 
-**Ojo:** Gabi tiene trabajo hecho y sin subir sobre varias de estas (G10-G19, G23, G26, la sala de animaciones Ctrl+F9,
-el combo de puños nuevo y los 9 gestos de cinc y latón), guardado en espera en su máquina. **Antes de empezar F4, F5, F6
-o F7, preguntarle a Gabi** qué de eso sube, para no hacerlo dos veces.
+**Ojo:** Gabi ya avanzó varias de estas y lo subió a develop el 2026-12-04 sin jugarlo (ver la ronda 3): la sala de
+animaciones (Ctrl+F9), el combo de puños nuevo, los 9 gestos de cinc y latón, y partes de G10-G18, G20, G23 y G26.
+En F4-F7 se **parte de eso**: revisarlo en la sala de animaciones y completar lo que falte.
 
 - [ ] 🔄 **F1. Terminar lo que está haciendo** y después seguir con estas, en orden.
 - [ ] **F2. Revisión visual de la ronda 1** (en develop): foso de ceniza (G2) y espectro de la bruma (G3). Que nada
@@ -399,15 +423,15 @@ Lucho agrega una fila por poder nuevo; Gabi la tacha al poner el clip.
 
 | Poder | Clip provisorio | Qué tiene que verse | Hecho |
 |---|---|---|---|
-| Ira (cinc, `zinc_fury`) | `hunter_mark` (señalar) | Señala al NPC con el brazo tenso y el puño cerrado, como azuzándolo; corto (~1 s) | |
-| Pánico (cinc, `zinc_panic`) | `field` | Gesto brusco de espantar hacia adelante, como para asustar | |
-| Avaricia (cinc, `zinc_greed`) | `play_throw` (tirar moneda) | Lanza una moneda en parábola hacia donde apunta, de costado y despreocupado | |
-| Domar (cinc, `zinc_tame`) | `burn_focus` | Mano extendida hacia el NPC, palma abierta, invitándolo a seguirlo | |
-| Tormenta de emociones (cinc, `zinc_storm`) | `fury` (rugido) | Abre los brazos y libera una onda en todas direcciones; más grande que Ira | |
-| Calma (latón, `brass_calm`) | `clear_mind` | Palma abierta hacia el NPC, bajándola despacio, como pidiendo calma | |
-| Desaliento (latón, `brass_dishearten`) | `field` | Gesto de desdén con la mano, hacia abajo y afuera | |
-| Rendición (latón, `brass_yield`) | `burn_focus` | Mano extendida hacia el NPC, firme, pidiéndole que suelte el arma | |
-| Sosegar multitud (latón, `brass_crowd`) | `field` | Los dos brazos bajan despacio en abanico hacia adelante | |
+| Ira (cinc, `zinc_fury`) | `hunter_mark` (señalar) | Señala al NPC con el brazo tenso y el puño cerrado, como azuzándolo; corto (~1 s) | G19 (falta probar): `angry_point_mx` |
+| Pánico (cinc, `zinc_panic`) | `field` | Gesto brusco de espantar hacia adelante, como para asustar | G19 (falta probar): `magic_pull_clap_mx` |
+| Avaricia (cinc, `zinc_greed`) | `play_throw` (tirar moneda) | Lanza una moneda en parábola hacia donde apunta, de costado y despreocupado | G19 (falta probar): `Over_Shoulder_Throw` (10-35 %; antes `coin_throw_af`, se doblaba) |
+| Domar (cinc, `zinc_tame`) | `burn_focus` | Mano extendida hacia el NPC, palma abierta, invitándolo a seguirlo | G19 (falta probar): `reaching_out_mx` |
+| Tormenta de emociones (cinc, `zinc_storm`) | `fury` (rugido) | Abre los brazos y libera una onda en todas direcciones; más grande que Ira | G19 (falta probar): `burst_open_mx` |
+| Calma (latón, `brass_calm`) | `clear_mind` | Palma abierta hacia el NPC, bajándola despacio, como pidiendo calma | G19 (falta probar): `reaching_out_mx` |
+| Desaliento (latón, `brass_dishearten`) | `field` | Gesto de desdén con la mano, hacia abajo y afuera | G19 (falta probar): `Grip_and_Throw_Down` |
+| Rendición (latón, `brass_yield`) | `burn_focus` | Mano extendida hacia el NPC, firme, pidiéndole que suelte el arma | G19 (falta probar): `spell_simple_enter` |
+| Sosegar multitud (latón, `brass_crowd`) | `field` | Los dos brazos bajan despacio en abanico hacia adelante | G19 (falta probar): `Push_Forward_and_Stop` |
 | Paz absoluta (latón, `brass_peace`) | `clear_mind` | Brazos abiertos, ojos cerrados, onda calma en todas direcciones | |
 | Desvanecerse (cobre, `copper_vanish`) | `burn_focus` | Se encoge y se envuelve en humo, como fundiéndose con la bruma | |
 | Nube compartida (cobre, `copper_shared`) | `field` | Abre los brazos como cubriendo a alguien al lado | |

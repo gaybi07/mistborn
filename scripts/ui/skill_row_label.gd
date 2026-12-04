@@ -48,7 +48,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	if skill_id in SkillTree.FIXED_KEY:
 		kind = "Clic derecho"
 	box.add_child(_label(String(s["name"]), 20, GOLD))
-	box.add_child(_label("%s  ·  %s  ·  nivel %d/%d" % [kind, Allomancy.METALS[metal]["label"], skill_level, SkillTree.max_level(skill_id)], 13, DIM))
+	box.add_child(_label("%s  ·  %s  ·  nivel %d/%d" % [kind, SkillTree.metal_info(metal)["label"], skill_level, SkillTree.max_level(skill_id)], 13, DIM))
 	box.add_child(HSeparator.new())
 
 	var body := String(parts.get("body", ""))

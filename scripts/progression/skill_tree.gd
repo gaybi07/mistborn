@@ -104,7 +104,7 @@ const SKILLS := [
 ## Rama de cada metal, por árbol: [habilidad, posición respecto a la raíz, de quién(es) nace]. Cada rama agrupa lo
 ## que va junto (ataque con ataque, defensa con defensa) y cada metal tiene su propia forma. Los padres van antes que
 ## los hijos. Es dato del árbol y no de la vista: de acá salen los requisitos (todos los padres con 1 punto o más).
-const LAYOUTS := {
+static var LAYOUTS := {
 	&"allomancy": {
 		# Acero: un brazo de ataque a distancia con monedas (arriba) y otro de defensa (abajo).
 		&"steel": [
@@ -189,7 +189,7 @@ const LAYOUTS := {
 			[&"atium_eternal", Vector2(400, 0), [&"atium_disarm", &"atium_read"]],
 		],
 	},
-	&"feruchemy": {},
+	&"feruchemy": FeruTree.layout(),  # los poderes de feruquimia y su rama: FeruTree
 }
 
 
@@ -258,7 +258,12 @@ static var test_skills: Array = []
 
 
 static func all_skills() -> Array:
-	return SKILLS + test_skills
+	return SKILLS + FeruTree.skills() + test_skills
+
+
+## Nombre y color de un metal: los de la alomancia (Allomancy.METALS) o los que solo son de feruquimia (el oro).
+static func metal_info(metal: StringName) -> Dictionary:
+	return Allomancy.METALS.get(metal, FeruTree.ONLY_METALS.get(metal, {"label": String(metal), "color": Color.WHITE}))
 
 
 ## Poderes de un metal; con `tree`, solo los de ese árbol (&"allomancy" o &"feruchemy"). Sin `tree`, los de los dos
@@ -567,7 +572,7 @@ static func tooltip_parts(id: StringName, skill_level: int) -> Dictionary:
 	var s := find(id)
 	if s.is_empty():
 		return {}
-	var body: String = DESCRIPTIONS.get(id, "")
+	var body: String = DESCRIPTIONS.get(id, FeruTree.DESCRIPTIONS.get(id, ""))
 	match id:
 		&"steel_coin_burst":
 			body = "Lanza monedas en abanico hacia donde apunta el ratón. Gasta una moneda del monedero por cada una.\nSiempre sale una cantidad impar, con una moneda justo en el centro, donde apuntas.\nCon cada nivel salen más monedas y el cono se abre hasta cerrar un círculo completo a tu alrededor; las que sobran salen hacia arriba y hacia abajo.\nMonedas por nivel: %s." % _per_level(id, func(eq: int) -> String: return str(fan_count(eq, BURST_MIN_LEVEL)))

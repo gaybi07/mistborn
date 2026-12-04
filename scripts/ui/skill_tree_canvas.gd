@@ -54,6 +54,22 @@ var _press_hit := {}
 var _hover := {}
 ## Ctrl apretado: resalta las habilidades que se pueden asignar a una ranura (lo pone SkillTreeWindow).
 var assign_mode := false
+## Árbol que se dibuja: &"allomancy" o &"feruchemy" (set_tree).
+var tree := &"allomancy"
+
+
+## Cambia de árbol (pestañas de K) y lo vuelve a armar.
+func set_tree(t: StringName) -> void:
+	if t == tree:
+		return
+	tree = t
+	_nodes.clear()
+	_roots.clear()
+	_stars.clear()
+	_star_links.clear()
+	_hover = {}
+	_build()
+	fit()
 
 
 func _ready() -> void:
@@ -66,8 +82,8 @@ func _ready() -> void:
 func _build() -> void:
 	var metals: Array[StringName] = []
 	var locked: Array[StringName] = []
-	for metal: StringName in Allomancy.METALS:
-		(locked if SkillTree.skills_of(metal, &"allomancy").is_empty() else metals).append(metal)
+	for metal: StringName in (Allomancy.METALS.keys() if tree == &"allomancy" else FeruTree.METALS):
+		(locked if SkillTree.skills_of(metal, tree).is_empty() else metals).append(metal)
 	# Dos filas: la mitad arriba y la otra mitad abajo, cada metal en su celda.
 	var per_row := ceili(metals.size() / 2.0)
 	for i in metals.size():
@@ -81,7 +97,7 @@ func _build() -> void:
 		var root := center - Vector2(BRANCH_REACH * 0.5, 0.0).rotated(angle)
 		_roots.append({"metal": metal, "pos": root, "radius": ROOT_RADIUS, "has_skills": true, "angle": angle})
 		var positions := {&"root": root}
-		for entry: Array in SkillTree.LAYOUTS[&"allomancy"].get(metal, []):
+		for entry: Array in SkillTree.LAYOUTS[tree].get(metal, []):
 			var from: Array[Vector2] = []
 			for parent: StringName in entry[2]:
 				from.append(positions[parent])
@@ -89,7 +105,7 @@ func _build() -> void:
 			_nodes.append({"id": entry[0], "metal": metal, "pos": positions[entry[0]], "from": from, "parents": entry[2]})
 		# Habilidades nuevas que todavía no tienen lugar en el diseño: cuelgan de la raíz, en una columna.
 		var extra := 0
-		for s: Dictionary in SkillTree.skills_of(metal, &"allomancy"):
+		for s: Dictionary in SkillTree.skills_of(metal, tree):
 			if not positions.has(s["id"]):
 				var spot := root + Vector2(110.0, 150.0 + 90.0 * extra).rotated(angle)
 				extra += 1
@@ -259,7 +275,7 @@ func _metal_card(metal: StringName) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
-	box.add_child(_card_label(String(Allomancy.METALS[metal]["label"]), 20, GOLD))
+	box.add_child(_card_label(String(SkillTree.metal_info(metal)["label"]), 20, GOLD))
 	box.add_child(_card_label(("Nivel %d" % lvl) if lvl > 0 else "Sin aprender", 14, DIM))
 	box.add_child(_card_label("Suma de los puntos en sus poderes: con más nivel, gasta menos y dura más.", 14, GOOD))
 	return panel
@@ -305,7 +321,7 @@ func _unlocked(n: Dictionary) -> bool:
 ## Cada línea se enciende cuando su padre tiene al menos un punto (o nace de la raíz), y brilla del todo cuando el hijo
 ## también lo tiene.
 func _draw_link(n: Dictionary) -> void:
-	var color: Color = Allomancy.METALS[n["metal"]]["color"]
+	var color: Color = SkillTree.metal_info(n["metal"])["color"]
 	var b := _to_screen(n["pos"])
 	var froms: Array = n["from"]
 	for i in froms.size():
@@ -346,7 +362,7 @@ func _padlock(c: Vector2, scale_px: float) -> void:
 
 func _draw_root(font: Font, r: Dictionary) -> void:
 	var metal: StringName = r["metal"]
-	var color: Color = Allomancy.METALS[metal]["color"]
+	var color: Color = SkillTree.metal_info(metal)["color"]
 	var lvl := Progression.metal_level(metal)
 	var learned := lvl > 0
 	var rad: float = float(r["radius"]) * _zoom
@@ -362,7 +378,7 @@ func _draw_root(font: Font, r: Dictionary) -> void:
 		_padlock(c + Vector2(rad * 0.62, rad * 0.62), 0.9 * _zoom)
 	# Placa con el nombre.
 	var size_px := clampi(roundi((22.0 if bool(r["has_skills"]) else 16.0) * _zoom), 11, 40)
-	var label := String(Allomancy.METALS[metal]["label"]).to_upper()
+	var label := String(SkillTree.metal_info(metal)["label"]).to_upper()
 	var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px)
 	var plate_size := text_size + Vector2(28.0, 10.0) * _zoom
 	# La placa va del lado opuesto a la rama (si no, tapa el primer poder).
@@ -384,7 +400,7 @@ func _draw_skill(font: Font, n: Dictionary) -> void:
 	var id: StringName = n["id"]
 	var s := SkillTree.find(id)
 	var metal: StringName = n["metal"]
-	var color: Color = Allomancy.METALS[metal]["color"]
+	var color: Color = SkillTree.metal_info(metal)["color"]
 	var unlocked := _unlocked(n)
 	var tint := color if unlocked else GRAY
 	var rad := SKILL_RADIUS * _zoom

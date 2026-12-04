@@ -22,7 +22,7 @@ func _init(hex_radius := 28.0, height := 78.0) -> void:
 
 
 func _draw() -> void:
-	var color: Color = Allomancy.METALS[metal]["color"]
+	var color: Color = SkillTree.metal_info(metal)["color"]
 	var c := size * 0.5
 	var tint := Color(0.36, 0.38, 0.43) if locked else color  # bloqueada: gris apagado en vez del color del metal
 	var line := Color(tint, 0.4)

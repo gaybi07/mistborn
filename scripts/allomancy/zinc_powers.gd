@@ -45,7 +45,7 @@ func _fury() -> bool:
 		player.notice.emit("Lo resiste")
 		return false
 	_spread(npc, func(n: Npc) -> void: n.riot_for(time * 0.5, player, SkillTree.ZINC_FURY_XP))
-	_fx(npc, "hunter_mark")
+	_fx(npc, "zinc_fury")
 	player.notice.emit("Ira")
 	return true
 
@@ -63,7 +63,7 @@ func _panic() -> bool:
 		if n != npc:
 			n.panic_for(time * 0.5, player.global_position)
 	_spread(npc, func(n: Npc) -> void: n.panic_for(time * 0.5, player.global_position))
-	_fx(npc, "field")
+	_fx(npc, "zinc_panic")
 	player.notice.emit("Pánico")
 	return true
 
@@ -83,7 +83,7 @@ func _greed() -> bool:
 	for n in _near(point, SkillTree.ZINC_GREED_RADIUS):
 		if n.greed_for(time, point):
 			count += 1
-	player.rig.play_throw()
+	player.rig.play_skill("zinc_greed", 1.0)
 	AirFx.wave(get_tree().current_scene, point + Vector3(0, 0.5, 0), SkillTree.ZINC_GREED_RADIUS * 0.4, _color(), 0.6, 0.03, null, true)
 	player.notice.emit("Avaricia: %d van por la moneda" % count if count > 0 else "Avaricia: nadie cerca")
 	return true
@@ -102,7 +102,7 @@ func _tame() -> bool:
 		player.notice.emit("Lo resiste")
 		return false
 	_tamed = npc
-	_fx(npc, "burn_focus")
+	_fx(npc, "zinc_tame")
 	player.notice.emit("Domado")
 	return true
 
@@ -131,7 +131,7 @@ func _storm() -> bool:
 		var foe := _closest(n, fighters)
 		if foe:
 			n.rage_at(foe, time)
-	player.rig.play_skill("fury", 1.4)
+	player.rig.play_skill("zinc_storm", 1.4)
 	AirFx.wave(get_tree().current_scene, player.chest_position(), SkillTree.ZINC_STORM_RADIUS, _color(), 0.9, 0.04, null, true)
 	player.notice.emit("Tormenta de emociones")
 	return true

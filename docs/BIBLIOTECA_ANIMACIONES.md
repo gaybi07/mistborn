@@ -29,8 +29,8 @@ El clip se busca en este orden: el modelo del héroe (para Vin, `VinCorregida.gl
 | `attack_daggers_3` | `Double_Blade_Spin` | MistbornHood.glb | Meshy, nativa | retocada: tramo 5%–32%, golpe 27% |
 | `attack_fist` | `Punch_Combo` | MistbornHood.glb | Meshy, nativa | retocada: tramo 10%–38%, golpe 27% |
 | `attack_fist_1` | `Punch_Combo` | MistbornHood.glb | Meshy, nativa | retocada: tramo 38%–70%, golpe 51% |
-| `attack_fist_2` | `Punch_Combo_2` | Vin.glb | Meshy, nativa | retocada: tramo 28%–55%, golpe 42% |
-| `attack_fist_3` | `Step_in_High_Kick` | Vin.glb | Meshy, nativa | retocada: tramo 0%–80%, golpe 40% |
+| `attack_fist_2` | `punch_jab` | AFClips.glb | ActionForge, nativa | retocada: tramo 10%–60%, golpe 23% |
+| `attack_fist_3` | `Step_in_High_Kick` | Vin.glb | Meshy, nativa | retocada: tramo 0%–62%, golpe 38% |
 | `attack_shield` | `Weapon_Combo_1` | MistbornHood.glb | Meshy, nativa | retocada: tramo 8%–35%, golpe 23% |
 | `attack_shield_1` | `Weapon_Combo_1` | MistbornHood.glb | Meshy, nativa | retocada: tramo 35%–58%, golpe 48% |
 | `attack_shield_2` | `Shield_Push_Left` | Vin.glb | Meshy, nativa | retocada: tramo 10%–60%, golpe 30% |
@@ -52,6 +52,14 @@ El clip se busca en este orden: el modelo del héroe (para Vin, `VinCorregida.gl
 | `dodge_right` | `Stand_Dodge` | MistbornHood.glb | Meshy, nativa | entera |
 | `down` | `Dead` | MistbornHood.glb | Meshy, nativa | entera |
 | `fall_roll` | `Roll_Dodge_1` | MistbornHood.glb | Meshy, nativa | entera |
+| `feru_anchor` | `Angry_Ground_Stomp_2` | Vin.glb | Meshy, nativa | retocada: tramo 15%–55%, golpe 36% |
+| `feru_grab` | `Over_Shoulder_Throw` | Vin.glb | Meshy, nativa | retocada: tramo 25%–79%, golpe 76% |
+| `feru_lead_land` | `Dive_Down_and_Land_2` | Vin.glb | Meshy, nativa | retocada: tramo 17%–62% |
+| `feru_mend` | `Catching_Breath` | VinCorregida.glb | Meshy, nativa | retocada: tramo 62%–95% |
+| `feru_nap` | `Sit_Cross_Legged_on_Floor` | Vin.glb | Meshy, nativa | entera |
+| `feru_rise` | `push_up_to_idle` | Vin.glb | Meshy, nativa | retocada: tramo 0%–85% |
+| `feru_shove` | `Skill_02` | Vin.glb | Meshy, nativa | retocada: tramo 45%–82%, golpe 75% |
+| `feru_steel_dash` | `pull_heavy_start_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Pull Heavy Object Start, sobre CH36), sin uso | retocada: tramo 45%–75% |
 | `flee` | `Running` | VinCorregida.glb | Meshy, nativa | entera |
 | `fly` | `Vuelo_B` | VinCorregida.glb | Meshy, nativa | entera |
 | `fly_coin` | `Vuelo_Moneda` | VinCorregida.glb | Meshy, nativa | entera |
@@ -99,6 +107,10 @@ El clip se busca en este orden: el modelo del héroe (para Vin, `VinCorregida.gl
 
 | Poder | Clip | Archivo | Origen | Retoque en el juego |
 |---|---|---|---|---|
+| `brass_calm` | `reaching_out_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Reaching Out, sobre CH36), sin uso | retocada: tramo 20%–80%, suelta en 60% |
+| `brass_crowd` | `Push_Forward_and_Stop` | Vin.glb | Meshy, nativa | retocada: tramo 10%–90%, suelta en 80% |
+| `brass_dishearten` | `Grip_and_Throw_Down` | Vin.glb | Meshy, nativa | retocada: tramo 45%–90%, suelta en 78%, velocidad 1.3 |
+| `brass_yield` | `spell_simple_enter` | AFClips.glb | ActionForge, nativa (sin uso por ahora) | retocada: tramo 0%–100%, suelta en 80%, velocidad 0.7 |
 | `burn_focus` | `mage_soell_cast_6` | MistbornHood.glb | Meshy, nativa | retocada: tramo 10%–45%, suelta en 35% |
 | `clear_mind` | `focus_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Focus, sobre CH36): Mente despejada | retocada: tramo 20%–80%, suelta en 55% |
 | `coin_flick` | `overhandthrow_adjusted` | AFClips.glb | ActionForge, retocada por Claude (Adjust: pecho -20°, cabeza +20°) | retocada: tramo 12%–36%, suelta en 29%, velocidad 0.47 |
@@ -108,6 +120,16 @@ El clip se busca en este orden: el modelo del héroe (para Vin, `VinCorregida.gl
 | `disarm` | `rope_pull_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Pulling A Rope, sobre CH36): Arrastre y Desarme | retocada: tramo 17%–32%, suelta en 28% |
 | `drink` | `Stand_and_Drink` | Vin.glb | Meshy, nativa | retocada: tramo 20%–60%, suelta en 55% |
 | `extreme_senses` | `looking_around_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Looking Around, sobre CH36): Sentidos extremos | retocada: tramo 5%–85%, suelta en 35% |
+| `feru_colossus` | `taunt_flex_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Taunt flexing, sobre CH36), sin uso | retocada: tramo 20%–60%, suelta en 36% |
+| `feru_dull` | `standing_yell_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Standing Yell, sobre CH36), sin uso | retocada: tramo 20%–50%, suelta en 30% |
+| `feru_eavesdrop` | `look_around_body_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Look Around, sobre CH36), sin uso | retocada: tramo 15%–33%, suelta en 25% |
+| `feru_furnace` | `yelling_out_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Yelling Out, sobre CH36), sin uso | retocada: tramo 15%–50%, suelta en 30% |
+| `feru_hands` | `fight_idle_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Fighting Idle, sobre CH36): guardia de puños | retocada: tramo 0%–30%, suelta en 10% |
+| `feru_juggernaut` | `Sword_Shout` | Vin.glb | Meshy, nativa | retocada: tramo 12%–35%, suelta en 19% |
+| `feru_open_eye` | `Alert_Quick_Turn_Right` | Vin.glb | Meshy, nativa | retocada: tramo 30%–80%, suelta en 36% |
+| `feru_shake` | `Catching_Breath` | VinCorregida.glb | Meshy, nativa | retocada: tramo 18%–34%, suelta en 27% |
+| `feru_wake` | `shaking_it_off_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Shaking It Off, sobre CH36), sin uso | retocada: tramo 25%–60%, suelta en 40% |
+| `feru_youth` | `Motivational_Cheer` | Vin.glb | Meshy, nativa | retocada: tramo 40%–62%, suelta en 52% |
 | `field` | `mage_soell_cast_1` | Vin.glb | Meshy, nativa | retocada: tramo 20%–65%, suelta en 50% |
 | `fury` | `roar_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Roar, sobre CH36): Furia | retocada: tramo 15%–85%, suelta en 35% |
 | `hunter_mark` | `pointing_forward_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Pointing Forward, sobre CH36): Marca del cazador | retocada: tramo 25%–62%, suelta en 45% |
@@ -119,6 +141,11 @@ El clip se busca en este orden: el modelo del héroe (para Vin, `VinCorregida.gl
 | `spear` | `mage_soell_cast_3` | MistbornHood.glb | Meshy, nativa | retocada: tramo 10%–60%, suelta en 27% |
 | `steel_push` | `Punch_Forward_with_Both_Fists` | MistbornHood.glb | Meshy, nativa | retocada: tramo 30%–60%, suelta en 45% |
 | `tin_focus` | `thinking_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Thinking, sobre CH36): Foco | retocada: tramo 10%–66%, suelta en 25% |
+| `zinc_fury` | `angry_point_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Angry Point, sobre CH36), sin uso | retocada: tramo 5%–45%, suelta en 20% |
+| `zinc_greed` | `Over_Shoulder_Throw` | Vin.glb | Meshy, nativa | retocada: tramo 10%–35%, suelta en 20%, velocidad 1.0 |
+| `zinc_panic` | `magic_pull_clap_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Standing 2H Magic Attack 05, sobre CH36), sin uso | retocada: tramo 40%–75%, suelta en 60% |
+| `zinc_storm` | `burst_open_mx` | HeroMixamo.glb | Mixamo, nativa (Wide Arm Spell Casting), sin uso por ahora | retocada: tramo 5%–65%, suelta en 50% |
+| `zinc_tame` | `reaching_out_mx` | HeroMixamoXBot.glb | Mixamo, nativa (Reaching Out, sobre CH36), sin uso | retocada: tramo 20%–90%, suelta en 70% |
 
 ## Todos los archivos y sus clips
 
@@ -144,6 +171,42 @@ Origen: ActionForge y Mixamo (ver detalle por clip).
 Origen: sin clasificar.
 
 `crouch_idle_af`
+
+### `assets/actionforge/AFWork.glb` (10)
+
+Origen: sin clasificar.
+
+`work_chop`, `work_harvest`, `work_plant`, `work_fix`, `work_push`, `work_carry`, `work_foldarms`, `work_torch`, `work_crouch`, `work_pull_heavy`
+
+### `assets/animals/AnimalCow.glb` (6)
+
+Origen: sin clasificar.
+
+`Death`, `Idle`, `Jump`, `Run`, `Walk`, `WalkSlow`
+
+### `assets/animals/AnimalHorse.glb` (6)
+
+Origen: sin clasificar.
+
+`Death`, `Idle`, `Jump`, `Run`, `Walk`, `WalkSlow`
+
+### `assets/animals/AnimalPig.glb` (6)
+
+Origen: sin clasificar.
+
+`Death`, `Idle`, `Jump`, `Run`, `Walk`, `WalkSlow`
+
+### `assets/animals/AnimalPug.glb` (6)
+
+Origen: sin clasificar.
+
+`Death`, `Idle`, `Jump`, `Run`, `Walk`, `WalkSlow`
+
+### `assets/animals/AnimalSheep.glb` (6)
+
+Origen: sin clasificar.
+
+`Death`, `Idle`, `Jump`, `Run`, `Walk`, `WalkSlow`
 
 ### `assets/kaykit/characters/Barbarian.glb` (76)
 
@@ -295,6 +358,12 @@ Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
 
 `Running`, `Walking`
 
+### `assets/meshy/Spook.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
 ### `assets/meshy/Straff.glb` (2)
 
 Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
@@ -324,6 +393,96 @@ Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
 Origen: Meshy: Vin re-rigueada (VIN RERIGGED 1 y 2); Vuelo_A, Vuelo_B y Vuelo_Moneda son clips de Meshy que venían sin nombre, solo renombrados.
 
 `Vuelo_A`, `Vuelo_B`, `Vuelo_Moneda`, `Alert`, `Axe_Breathe_and_Look_Around`, `Running`, `Walking`, `Catching_Breath`
+
+### `assets/meshy/gente/Alomantico1.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/Alomantico2.glb` (1)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`
+
+### `assets/meshy/gente/Alomantico3.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/Dama1.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/Dama2.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/Noble1.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/Noble2.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaHombre6.glb` (4)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Boxing_Practice`, `Running`, `Triple_Combo_Attack`, `Walking`
+
+### `assets/meshy/gente/SkaaMujer1.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaMujer2.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaMujer3.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaNina2.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaNino2.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaVieja.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
+
+### `assets/meshy/gente/SkaaViejo.glb` (2)
+
+Origen: Meshy: biblioteca de animaciones de Meshy, nativas (rig de Mixamo).
+
+`Running`, `Walking`
 
 ### `assets/mixamo/HeroMixamo.glb` (2)
 
@@ -397,11 +556,89 @@ Origen: Quaternius: pack nativo.
 
 `Death`, `Idle`, `Idle_Attacking`, `Idle_Weapon`, `PickUp`, `Punch`, `RecieveHit`, `RecieveHit_Attacking`, `Roll`, `Run`, `Run_Weapon`, `Spell1`, `Spell2`, `Staff_Attack`, `Walk`
 
+### `assets/skaa/GuardiaImp.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/NobleH3.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/NobleH4.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/NobleH5.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
 ### `assets/skaa/Skaa.glb` (48)
 
 Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
 
 `box_idle`, `carry_walk`, `chest_open`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH1.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH1b.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH2.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH3.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH4.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH5.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaH7.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaM4.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
+
+### `assets/skaa/SkaaM5.glb` (49)
+
+Origen: ActionForge + Mixamo, con el esqueleto del Mistborn viejo (rig_like_mistborn.py).
+
+`box_idle`, `carry_walk`, `chest_open`, `crouch_idle`, `crouch_walk`, `death01`, `dig`, `dodge_left`, `dodge_right`, `fixing_kneeling`, `hit_back`, `hit_chest`, `hit_front`, `hit_head`, `hit_knockback`, `hit_left`, `hit_right`, `idle`, `iron_pull`, `jump`, `jump_land`, `jump_start`, `kneel_inspect`, `kneel_pull`, `laytoidle`, `lift_heavy`, `pickup_table`, `pull_heavy`, `push_heavy`, `roll`, `sad_idle`, `sad_walk`, `slide`, `slide_exit`, `slide_start`, `spell_simple_enter`, `spell_simple_exit`, `spell_simple_idle`, `sprint`, `swim_fwd`, `swim_idle`, `sword_attack`, `sword_dash`, `sword_idle`, `sword_regular_a`, `sword_regular_b`, `sword_regular_c`, `walk`, `warm_hands`
 
 ### `assets/skaa/SkaaObrero.glb` (49)
 
