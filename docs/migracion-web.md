@@ -107,7 +107,7 @@ millón de cuerpos y no entra.
 ## 5. Cómo se trabaja cada tarea
 
 - **Una tarea por sesión, chica:** pedí "hacé la W7". Cada una lee solo los `.gd` que nombra y termina en un commit
-  en `web-migration`.
+  en `web-migration`, que también cambia su ⬜ por ✅ en la tabla de abajo.
 - **Está terminada cuando:**
   - `npm run build` pasa;
   - `npm run check` (los chequeos sin pantalla) pasa;
@@ -120,108 +120,109 @@ millón de cuerpos y no entra.
 ## 6. Tareas
 
 Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión. Ninguna debería pasar de una.
+✅ hecha, ⬜ pendiente.
 
 ### A. Base
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W1 | Crear `web/` con Vite y `three`: bucle con reloj único, banderas `?…`, `build.mjs` | `npm run dev` muestra cielo y piso; `npm run build` escribe `web/dist` | S |
-| W2 | Calidad (alta, media, baja, auto) al estilo de `quality.js`, guardada; contador de FPS, llamadas de dibujo y ms | `?q=low` cambia; auto baja en una PC lenta | S |
-| W3 | Chequeos con `playwright-core`: `screens`, `gaps`, `perf` (llamadas de dibujo y triángulos); `npm run check` | Los tres corren sin pantalla y escriben su informe | S |
-| W4 | Copiar three-avbd (MIT, con avisos) en su propio dispositivo WebGPU, con el *shim* | 500 cajas caen y WebGL las dibuja instanciadas; sin WebGPU, un aviso | M |
-| W5 | Estructuras: constructor, soldaduras armadas por carga y materiales (copiar el de Small Magic si la cabecera confirma MIT) | Un muro de prueba se derrumba de un impulso, siguiendo la carga | M |
+| ✅ W1 | Crear `web/` con Vite y `three`: bucle con reloj único, banderas `?…`, `build.mjs` | `npm run dev` muestra cielo y piso; `npm run build` escribe `web/dist` | S |
+| ✅ W2 | Calidad (alta, media, baja, auto) al estilo de `quality.js`, guardada; contador de FPS, llamadas de dibujo y ms | `?q=low` cambia; auto baja en una PC lenta | S |
+| ✅ W3 | Chequeos con `playwright-core`: `screens`, `gaps`, `perf` (llamadas de dibujo y triángulos); `npm run check` | Los tres corren sin pantalla y escriben su informe | S |
+| ✅ W4 | Copiar three-avbd (MIT, con avisos) en su propio dispositivo WebGPU, con el *shim* | 500 cajas caen y WebGL las dibuja instanciadas; sin WebGPU, un aviso | M |
+| ✅ W5 | Estructuras: constructor, soldaduras armadas por carga y materiales (copiar el de Small Magic si la cabecera confirma MIT) | Un muro de prueba se derrumba de un impulso, siguiendo la carga | M |
 
 ### B. Mundo y aspecto
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W6 | Terreno: alturas de `terrain_gen.gd` y `city_ground.gd`, malla en anillos con textura de alturas, `dug` para cavar | Se recorre el suelo de Luthadel con cámara libre; un cráter de prueba | M |
-| W7 | Material pintado único: color por vértice e id de material, sol y sombra, bruma, tinte de ceniza (reemplaza `terrain`, `cobblestone`, `planks` y `pbr_world`) | Hoja de capturas: piedra, madera, teja, empedrado y tierra | M |
-| W8 | Cielo, sol, niebla, lluvia de ceniza y bruma (`sky.gdshader`, `weather.gd`, `dark_mist.gdshader`) | Día, noche y bruma en capturas; costo menor de 1 ms | M |
-| W9 | Pasada final: tono, brillo barato y viñeta, según la calidad | Encendido contra apagado: diferencia de 1 ms o menos en baja | S |
-| W10 | Agua del río (`water.gdshader`) | El río se ve en capturas; el presupuesto se cumple | S |
+| ⬜ W6 | Terreno: alturas de `terrain_gen.gd` y `city_ground.gd`, malla en anillos con textura de alturas, `dug` para cavar | Se recorre el suelo de Luthadel con cámara libre; un cráter de prueba | M |
+| ⬜ W7 | Material pintado único: color por vértice e id de material, sol y sombra, bruma, tinte de ceniza (reemplaza `terrain`, `cobblestone`, `planks` y `pbr_world`) | Hoja de capturas: piedra, madera, teja, empedrado y tierra | M |
+| ⬜ W8 | Cielo, sol, niebla, lluvia de ceniza y bruma (`sky.gdshader`, `weather.gd`, `dark_mist.gdshader`) | Día, noche y bruma en capturas; costo menor de 1 ms | M |
+| ⬜ W9 | Pasada final: tono, brillo barato y viñeta, según la calidad | Encendido contra apagado: diferencia de 1 ms o menos en baja | S |
+| ⬜ W10 | Agua del río (`water.gdshader`) | El río se ve en capturas; el presupuesto se cumple | S |
 
 ### C. Vin
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W11 | `web/tools/assets.mjs` con `gltf-transform`: reducción a unos 15 mil triángulos, WebP, meshopt, clips aparte | Vin pesa menos de 5 MB; los originales no se tocan | M |
-| W12 | Vin con su tabla de clips generada de `hero_clips.gd` y mezclas de 0,08–0,16 s al entrar y 0,3 s al salir | Quieto, caminar, correr y saltar se mezclan bien | M |
-| W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`) | Vin camina por la ciudad sin atravesar nada | M |
-| W14a | Rodar, *dash* y agacharse | Cada uno con su clip y su prueba | M |
-| W14b | Agarrarse a bordes, nadar y deslizarse | Cada uno con su clip y su prueba | M |
-| W15 | Versión web de `feet_check`, `saltos` y `strike_check` | Los tres dan valores en Vin | M |
+| ⬜ W11 | `web/tools/assets.mjs` con `gltf-transform`: reducción a unos 15 mil triángulos, WebP, meshopt, clips aparte | Vin pesa menos de 5 MB; los originales no se tocan | M |
+| ⬜ W12 | Vin con su tabla de clips generada de `hero_clips.gd` y mezclas de 0,08–0,16 s al entrar y 0,3 s al salir | Quieto, caminar, correr y saltar se mezclan bien | M |
+| ⬜ W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`) | Vin camina por la ciudad sin atravesar nada | M |
+| ⬜ W14a | Rodar, *dash* y agacharse | Cada uno con su clip y su prueba | M |
+| ⬜ W14b | Agarrarse a bordes, nadar y deslizarse | Cada uno con su clip y su prueba | M |
+| ⬜ W15 | Versión web de `feet_check`, `saltos` y `strike_check` | Los tres dan valores en Vin | M |
 
 ### D. Alomancia base
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W16 | Metales, reservas, quemar y avivar, F1–F9 (`allomancy.gd`, `metals.gd`); lista de metales en HTML | Reservas que bajan; el HUD responde | M |
-| W17 | Monedas: tirar, trayectoria con rayos al BVH; registro de metales | Una moneda se clava y se recoge | S |
-| W18 | Empujar y tirar de anclas, monedas y del propio jugador (`steel_iron.gd`); líneas azules (`metal_line.gdshader`) | Salto de acero y tirón a un farol | M |
-| W19 | Empujar y tirar de piezas despiertas (`applyImpulse`): puertas, rejas, carros | Una reja empujada tumba un muro | S |
-| W20 | Peltre, estaño (`tin_vision`), sentido del bronce y cobre base | Cada uno con su efecto visible | M |
+| ⬜ W16 | Metales, reservas, quemar y avivar, F1–F9 (`allomancy.gd`, `metals.gd`); lista de metales en HTML | Reservas que bajan; el HUD responde | M |
+| ⬜ W17 | Monedas: tirar, trayectoria con rayos al BVH; registro de metales | Una moneda se clava y se recoge | S |
+| ⬜ W18 | Empujar y tirar de anclas, monedas y del propio jugador (`steel_iron.gd`); líneas azules (`metal_line.gdshader`) | Salto de acero y tirón a un farol | M |
+| ⬜ W19 | Empujar y tirar de piezas despiertas (`applyImpulse`): puertas, rejas, carros | Una reja empujada tumba un muro | S |
+| ⬜ W20 | Peltre, estaño (`tin_vision`), sentido del bronce y cobre base | Cada uno con su efecto visible | M |
 
 ### E. Luthadel por código
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W21 | Kit de casa con parámetros: hiladas, entramado, techos y ventanas pintadas en el shader (`building.gdshader`) | Hoja de 12 casas distintas | M |
-| W22 | Plano de `city_plan.gd`: barrios y calles, casas fusionadas por barrio, LOD lejano | La ciudad entera con menos de 200 llamadas de dibujo | M |
-| W23 | Despertar y dormir: la casa tocada pasa a three-avbd, con tope; los escombros quietos se hornean al BVH | Romper 10 casas seguidas sin trabas de más de 30 ms | M |
-| W24 | Murallas, puertas, puentes y la plaza (`props.gd`, `poly_props.gd`) | Capturas de la plaza y la muralla | M |
-| W25a | Kredik Shaw por fuera (`kredik_plan.gd`, `kredik_citadel.gd`) | Las agujas y la roca en capturas | M |
-| W25b | Kredik Shaw por dentro (`kredik_interior.gd`, `kredik_level.gd`) | Se recorre el interior | M |
-| W26 | Mercado: puestos, braseros, pozos de ceniza y carros (`brazier`, `ash_pit`) | Capturas; el presupuesto se cumple | S |
-| W27a | Taller de Clubs con sótano y trampilla (`workshop.gd`, `openable.gd`) | Se entra, se baja y se sale | M |
-| W27b | Mansión Venture (`venture_manor.gd`) y aldea del sur | Se recorren | M |
+| ⬜ W21 | Kit de casa con parámetros: hiladas, entramado, techos y ventanas pintadas en el shader (`building.gdshader`) | Hoja de 12 casas distintas | M |
+| ⬜ W22 | Plano de `city_plan.gd`: barrios y calles, casas fusionadas por barrio, LOD lejano | La ciudad entera con menos de 200 llamadas de dibujo | M |
+| ⬜ W23 | Despertar y dormir: la casa tocada pasa a three-avbd, con tope; los escombros quietos se hornean al BVH | Romper 10 casas seguidas sin trabas de más de 30 ms | M |
+| ⬜ W24 | Murallas, puertas, puentes y la plaza (`props.gd`, `poly_props.gd`) | Capturas de la plaza y la muralla | M |
+| ⬜ W25a | Kredik Shaw por fuera (`kredik_plan.gd`, `kredik_citadel.gd`) | Las agujas y la roca en capturas | M |
+| ⬜ W25b | Kredik Shaw por dentro (`kredik_interior.gd`, `kredik_level.gd`) | Se recorre el interior | M |
+| ⬜ W26 | Mercado: puestos, braseros, pozos de ceniza y carros (`brazier`, `ash_pit`) | Capturas; el presupuesto se cumple | S |
+| ⬜ W27a | Taller de Clubs con sótano y trampilla (`workshop.gd`, `openable.gd`) | Se entra, se baja y se sale | M |
+| ⬜ W27b | Mansión Venture (`venture_manor.gd`) y aldea del sur | Se recorren | M |
 
 ### F. Gente y combate
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W28 | Pasar todos los personajes (Meshy, skaa, koloss) por `assets.mjs`, con una biblioteca de clips compartida | Informe con tamaños y triángulos de cada uno | S |
-| W29 | NPC base (`npc.gd`): estados, LOD de animación y de simulación por distancia | 100 NPC caminando dentro del presupuesto | M |
-| W30 | Civiles, cuadrillas skaa y vendedores (`citizen`, `skaa_*`) | Plaza y mercado poblados | M |
-| W31 | Combate cuerpo a cuerpo: combo, las 4 armas, el daño en el pico de la mano (`HeroClips.CUTS`, `strike_points`) | `strike_check` pasa | M |
-| W32 | Guardias (`guard.gd`) y NPC alománticos con su generador | Pelea contra un guardia y un Humeador | M |
-| W33a | Koloss y su campamento | Pelea contra un koloss | M |
-| W33b | Campeón, poderes del Lord Legislador y espectros de la bruma | Cada uno en la sala de pruebas | M |
+| ⬜ W28 | Pasar todos los personajes (Meshy, skaa, koloss) por `assets.mjs`, con una biblioteca de clips compartida | Informe con tamaños y triángulos de cada uno | S |
+| ⬜ W29 | NPC base (`npc.gd`): estados, LOD de animación y de simulación por distancia | 100 NPC caminando dentro del presupuesto | M |
+| ⬜ W30 | Civiles, cuadrillas skaa y vendedores (`citizen`, `skaa_*`) | Plaza y mercado poblados | M |
+| ⬜ W31 | Combate cuerpo a cuerpo: combo, las 4 armas, el daño en el pico de la mano (`HeroClips.CUTS`, `strike_points`) | `strike_check` pasa | M |
+| ⬜ W32 | Guardias (`guard.gd`) y NPC alománticos con su generador | Pelea contra un guardia y un Humeador | M |
+| ⬜ W33a | Koloss y su campamento | Pelea contra un koloss | M |
+| ⬜ W33b | Campeón, poderes del Lord Legislador y espectros de la bruma | Cada uno en la sala de pruebas | M |
 
 ### G. Progresión y poderes
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W34 | Progresión y datos del árbol generados de `skill_tree.gd`; guardado en `localStorage` (`save_slots.gd`) | Ganar XP, guardar y recargar | S |
-| W35 | Ventana K del árbol y ranuras de habilidad en el HUD | Asignar y usar una habilidad | M |
-| W36 | Poderes de acero y hierro | Una prueba web por poder, como `power_rework_check` | M |
-| W37 | Poderes de peltre y estaño | Una prueba web por poder | M |
-| W38 | Poderes de cinc, latón, cobre y bronce | Una prueba web por poder | M |
-| W39 | Poderes del atium (rebobinar y sombras: idea de `time.js`) | Una prueba web por poder | M |
+| ⬜ W34 | Progresión y datos del árbol generados de `skill_tree.gd`; guardado en `localStorage` (`save_slots.gd`) | Ganar XP, guardar y recargar | S |
+| ⬜ W35 | Ventana K del árbol y ranuras de habilidad en el HUD | Asignar y usar una habilidad | M |
+| ⬜ W36 | Poderes de acero y hierro | Una prueba web por poder, como `power_rework_check` | M |
+| ⬜ W37 | Poderes de peltre y estaño | Una prueba web por poder | M |
+| ⬜ W38 | Poderes de cinc, latón, cobre y bronce | Una prueba web por poder | M |
+| ⬜ W39 | Poderes del atium (rebobinar y sombras: idea de `time.js`) | Una prueba web por poder | M |
 
 ### H. Interfaz e historia
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W40 | Pantalla de inicio, menú de pausa, elegir personaje y opciones | Navegable con teclado y joystick | M |
-| W41 | Mapa M, minimapa y brújula | Se ven el jugador y los objetivos | M |
-| W42 | Inventario, objetos, frascos y rueda de armas | Equipar y tomar un frasco | M |
-| W43 | Diálogos, misiones, diario y rastreador (`story/`) | La primera misión completa | M |
-| W44 | Salas de entrenamiento: combate, pista y sala de habilidades | Las tres cargan con `?room=` | S |
+| ⬜ W40 | Pantalla de inicio, menú de pausa, elegir personaje y opciones | Navegable con teclado y joystick | M |
+| ⬜ W41 | Mapa M, minimapa y brújula | Se ven el jugador y los objetivos | M |
+| ⬜ W42 | Inventario, objetos, frascos y rueda de armas | Equipar y tomar un frasco | M |
+| ⬜ W43 | Diálogos, misiones, diario y rastreador (`story/`) | La primera misión completa | M |
+| ⬜ W44 | Salas de entrenamiento: combate, pista y sala de habilidades | Las tres cargan con `?room=` | S |
 
 ### I. Efectos y sonido
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W45 | Partículas propias en lugar de Effekseer: chispas, polvo, estela de monedas, aura de peltre y avisos | Capturas; menos de 1 ms | M |
-| W46 | Sonido: Kenney y los sintetizados pasados a ogg, audio posicional y pasos | Se oye todo; `?nosound` lo apaga | M |
+| ⬜ W45 | Partículas propias en lugar de Effekseer: chispas, polvo, estela de monedas, aura de peltre y avisos | Capturas; menos de 1 ms | M |
+| ⬜ W46 | Sonido: Kenney y los sintetizados pasados a ogg, audio posicional y pasos | Se oye todo; `?nosound` lo apaga | M |
 
 ### J. Cierre
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
-| W47 | Multijugador: elegir red (WebSocket con Node o WebRTC) y portar `network_manager.gd` | Dos pestañas en la arena | M |
-| W48 | Publicar: pantalla de carga, caché y destino elegido | Enlace jugable | S |
+| ⬜ W47 | Multijugador: elegir red (WebSocket con Node o WebRTC) y portar `network_manager.gd` | Dos pestañas en la arena | M |
+| ⬜ W48 | Publicar: pantalla de carga, caché y destino elegido | Enlace jugable | S |
 
 **Orden:** A, B, C y D en orden. Después E y F pueden alternarse, y G a I van en orden. La primera versión jugable
 con destrucción queda en la **W23**.
