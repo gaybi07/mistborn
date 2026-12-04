@@ -2,6 +2,20 @@
 
 Lo agrega la skill `tarea` al mergear cada tarea a develop. Lo más nuevo, arriba.
 
+### 2026-12-04 · G31 · Generador de habilidades: diseño · Gabi
+- **Rama:** `gabi/g31-generador-habilidades` (borrada) · **Merge:** `ceba992` · **Estado:** ✅ aprobado por Gabi
+- **Qué se hizo:** reglas del generador de habilidades alománticas por mezcla de metales (de 2 a 4 metales, de 10 en 10,
+  atium hasta 30 %, cada 10 % pide un nivel del metal, cuesta 2-4 puntos más 1 con atium, se abre en el nivel 20 con
+  nivel 2 en 7 metales, pestaña "Mezclas" en K, a futuro se aprende con un NPC), cómo sugiere 3 o 4 por mezcla, y el
+  catálogo de 162 habilidades (las 36 de L16 adentro). Todas las tareas pendientes pasan a Gabi; la feruquimia queda
+  en espera.
+- **Archivos:** `docs/generador-de-habilidades.md`, `tools/generador/catalogo.py` (datos y chequeos), `catalogo.json`,
+  `docs/TAREAS.md`.
+- **Cómo se probó:** `catalogo.py` chequea las recetas; las 12.344 mezclas posibles sugieren algo (180, solo 2).
+  Página de prueba: https://claude.ai/artifact/8sFVsAesthmyYFXuRFHVUm
+- **Conflictos:** ninguno.
+- **Pendiente o pedidos:** balancear jugando (G34-G35); faltan unos debuffs; qué NPC enseña las mezclas.
+
 ### 2026-11-12 · G25 · Más gente en la ciudad · Gabi
 - **Rama:** `gabi/g25-gente` (borrada) · **Merge:** `619eef6` · **Estado:** 🧪 falta revisar (ronda 2)
 - **Qué se hizo:**

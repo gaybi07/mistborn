@@ -13,7 +13,7 @@ rama y merge).
 | Quién | Tarea | Rama | Desde |
 |---|---|---|---|
 | Lucho | — | — | — |
-| Gabi | G31. Generador de habilidades: diseño | `gabi/g31-generador-habilidades` | 2026-12-03 |
+| Gabi | — | — | — |
 
 ## Cómo trabajamos
 
@@ -172,11 +172,11 @@ Un creador de habilidades por mezcla de metales. Elegís hasta 4 metales con sus
 desde cierto nivel podés buscar una habilidad y ver con qué metales y porcentajes se hace y cuánto tenés que tener
 aprendido de cada uno. Unas 150 habilidades preseleccionadas, todas útiles.
 
-- [ ] 🔄 **G31. Generador de habilidades: diseño.** Las reglas: hasta 4 metales, porcentajes que suman 100, cuánto
+- [x] ✅ **G31. Generador de habilidades: diseño.** Las reglas: hasta 4 metales, porcentajes que suman 100, cuánto
   hay que tener aprendido de cada metal y desde qué nivel se abre. El catálogo de ~150 habilidades con su mezcla, su
   tipo y qué hace. Cómo se eligen las 3 o 4 sugeridas para una mezcla, y cómo encaja con los árboles de K y con L16.
   Va en `docs/generador-de-habilidades.md` y se revisa con Gabi antes de programar.
-  Listo cuando Gabi aprueba el documento. — *en curso: Gabi, rama `gabi/g31-generador-habilidades`, desde 2026-12-03*
+  Listo cuando Gabi aprueba el documento. — *verificada 2026-12-04, rama `gabi/g31-generador-habilidades` (borrada), merge `ceba992`*
 - [ ] **G32. Generador: datos y buscador.** El catálogo en código y las dos búsquedas: de una mezcla a sus
   sugeridas, y de una habilidad a su mezcla y requisitos. Con una prueba que recorra todas las mezclas posibles y
   verifique que cada una sugiere algo útil. (Después de G31.)
