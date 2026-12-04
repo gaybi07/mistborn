@@ -10,10 +10,12 @@
     "screens": "node tools/screens.mjs",
     "perf": "node tools/perf.mjs",
     "gaps": "node tools/gaps.mjs",
-    "anim": "node tools/anim-check.mjs"
+    "anim": "node tools/anim-check.mjs",
+    "move": "node tools/move-check.mjs"
   },
   "dependencies": {
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

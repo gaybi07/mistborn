@@ -2,7 +2,9 @@
 // y se dibuja. Por ahora hay cielo, sol y el suelo de Luthadel con cámara libre; lo demás se suma en las tareas
 // siguientes (docs/migracion-web.md).
 //   ?hora= ?clima= ?niebla= ?bruma=0   la hora, el clima y la niebla (W8, ver world/weather.js; T, Y y U los cambian)
-//   ?cam=x,z,alto,mirax,miraz   desde dónde mira la cámara libre al empezar
+//   (sin banderas: el monigote como jugador en un patio de prueba, W13; ver character/player.js)
+//   ?libre         la cámara libre en vez del jugador
+//   ?cam=x,z,alto,mirax,miraz   la cámara libre, mirando desde ahí al empezar
 //   ?crater        cava un cráter de prueba en la Plaza Central (C cava donde mira la cámara)
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
@@ -22,6 +24,8 @@ import { createMonigote } from './demos/monigote.js';
 import { createTerrain } from './world/terrain.js';
 import { createWater } from './world/water.js';
 import { createFreeCam } from './freecam.js';
+import { createPlayer } from './character/player.js';
+import { createYard } from './world/yard.js';
 import { createSky } from './world/sky.js';
 import { createWeather } from './world/weather.js';
 import { paint, createPaint } from './paint.js';
@@ -86,12 +90,22 @@ const demo = physics ? makeDemo(physics, scene, camera)
 if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
 if (flags.get('demo') !== 'cajas') pillar.visible = false; // (solo las cajas lo usan)
 
-// Sin demo, el suelo de Luthadel (W6) y la cámara libre, parada al sur de la Plaza Central mirando a Kredik Shaw.
+// Sin demo, el suelo de Luthadel (W6) y el jugador al sur de la Plaza Central mirando a Kredik Shaw, con el patio de
+// prueba adelante; con ?libre o ?cam, la cámara libre.
 const terrain = flags.has('demo') ? null : createTerrain(scene);
-const freecam = terrain && createFreeCam(camera, renderer.domElement, terrain.heightAt);
+const free = flags.has('libre') || flags.has('cam') || flags.has('crater');
+const freecam = terrain && free && createFreeCam(camera, renderer.domElement, terrain.heightAt);
+let player = null;
+if (terrain && !free) {
+  const meshes = createYard(scene, terrain.heightAt, [0, 34]);
+  player = createPlayer({ scene, camera, canvas: renderer.domElement, heightAt: terrain.heightAt, meshes,
+    start: new THREE.Vector3(0, terrain.heightAt(0, 44), 44) });
+}
 if (terrain) {
   floor.visible = false;
   createWater(scene);
+}
+if (freecam) {
   // ?cam=x,z,alto,mirax,miraz: otro punto de vista (para las capturas), a `alto` m del suelo
   const [cx, cz, up, lx, lz] = (flags.get('cam') ?? '0,40,8,0,-60').split(',').map(Number);
   camera.position.set(cx, terrain.heightAt(cx, cz) + up, cz);
@@ -120,7 +134,10 @@ function frame(real) {
   clock.tick(real);
   renderer.info.reset();
   while (performance.now() - t0 < lag) { /* ?lag: una máquina lenta */ }
-  if (freecam) {
+  if (player) {
+    player.update(clock.dt);
+    terrain.follow(camera.position);
+  } else if (freecam) {
     freecam.update(clock.dt);
     terrain.follow(camera.position);
   } else if (demo?.view) {
@@ -149,4 +166,4 @@ window.lab = {
   },
 };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, paint, post };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, player, paint, post };
