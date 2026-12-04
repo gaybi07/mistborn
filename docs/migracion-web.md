@@ -155,7 +155,7 @@ Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión
 | ✅ W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`). Hecho con el monigote en un patio de prueba (`world/yard.js`); `tools/move-check.mjs` lo maneja contra pared, columnas, escalera, rampa y cajas | El monigote camina sin atravesar nada (adentro 0 cm) | M |
 | ✅ W14a | Rodar, *dash* y agacharse. Con el monigote: ovillo que gira (voltereta), cadera baja (agachado) y cuerpo tirado adelante (dash); Q rueda (en el aire, dash), C o Alt agacha. Paso al costado, para después | Cada uno con su pose y su prueba (`anim-check`, `move-check`: viga a 1,25 m) | M |
 | ✅ W14b | Agarrarse a bordes, nadar y deslizarse. Con el monigote: poses armadas (colgado, brazadas y patadas, deslizada). C corriendo se desliza; en el aire contra un borde a 1,6–2,6 m se cuelga (W trepa, S suelta); en el río nada | Cada uno con su pose y su prueba (`move-check`: plataforma de 2,2 m y el río) | M |
-| ⬜ W15 | Versión web de `feet_check`, `saltos` y `strike_check` | Los tres dan valores en Vin | M |
+| ✅ W15 | Versión web de `feet_check` y `saltos` sobre el monigote: `anim-check` (la demo: pies, saltos de pose, cadera) y `move-check` (el jugador: saltos de pose en cada recorrido, con `tools/anim-measure.mjs`). `strike_check` queda para cuando haya golpes (combate) | Pies y saltos dan valores; los recorridos guiados, 0 saltos | M |
 
 ### D. Alomancia base
 

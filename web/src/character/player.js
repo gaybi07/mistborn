@@ -14,6 +14,8 @@ const LOOK = 0.0025;   // mouse_sensitivity
 const PITCH = [THREE.MathUtils.degToRad(-89), THREE.MathUtils.degToRad(60)];
 const EYE = 1.6, SHOULDER = 0.55, ARM = 3.8, MARGIN = 0.3, RETURN = 2.5;   // yaw_pivot, CAMERA_SHOULDER, spring_arm, CAMERA_RETURN
 const FOV = 75;
+/** Las articulaciones que miden los chequeos, con los nombres de los huesos de siempre (como demos/monigote.js). */
+const PROBE = { Head: 'head', LeftHand: 'handL', RightHand: 'handR', LeftFoot: 'ankleL', RightFoot: 'ankleR', Hips: 'pelvis' };
 
 export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], start, yaw = 0 }) {
   // (el agua del río: su nivel es el del suelo sin cauce más WATER_LEVEL, como en water.js)
@@ -45,7 +47,9 @@ export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], sta
   const held = (...codes) => codes.some((c) => keys.has(c));
 
   const pivot = new THREE.Vector3(), back = new THREE.Vector3(), q = new THREE.Quaternion(), probe = new THREE.Vector3();
-  let arm = ARM;
+  let arm = ARM, time = 0;
+  // dónde se dibuja: la cápsula sube un escalón de golpe; el cuerpo lo sigue con un resorte (en el aire, enseguida)
+  const shown = ctl.position.clone();
 
   /** Cuánto se puede alejar la cámara del pivote hacia `dir` sin meterse en una malla ni bajo el suelo. */
   function room(dir) {
@@ -70,11 +74,20 @@ export function createPlayer({ scene, camera, canvas, heightAt, meshes = [], sta
         input.y = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
         input.walk = held('ShiftLeft', 'ShiftRight');
       }
+      time += dt;
       ctl.update(dt, input, look.y);
       const pose = ctl.hanging || (ctl.climb != null && ctl.climb < 0.5) ? 'hang' : ctl.swimming ? 'swim' : ctl.sliding ? 'slide' : null;
-      man.update(dt, { position: ctl.position, velocity: ctl.velocity, onFloor: ctl.onFloor || ctl.climb != null,
+      shown.x = ctl.position.x; shown.z = ctl.position.z;
+      shown.y += (ctl.position.y - shown.y) * (1 - Math.exp(-(ctl.onFloor ? 18 : 60) * dt));
+      if (Math.abs(ctl.position.y - shown.y) > 0.5) shown.y = ctl.position.y;   // (lo movieron de lugar)
+      man.update(dt, { position: shown, velocity: ctl.velocity, onFloor: ctl.onFloor || ctl.climb != null,
         crouch: ctl.crouched, roll: ctl.sliding ? null : ctl.roll, dash: ctl.dash, pose, face: ctl.wall });
       player.view(camera, dt);
+    },
+    /** Para medir (tools/move-check.mjs): tiempo, estado y dónde está cada articulación. */
+    probe() {
+      return { t: time, state: man.state, body: shown.toArray(),
+        bones: Object.fromEntries(Object.entries(PROBE).map(([k, j]) => [k, man.joints[j].toArray()])) };
     },
     /** La cámara: el pivote a la altura de los ojos, corrido al hombro derecho, y la cámara atrás según la mirada. */
     view(cam, dt = 0) {

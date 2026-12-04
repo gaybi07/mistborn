@@ -122,7 +122,9 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     // rumbo y velocidad, suaves
     if (flat > 0.3) {
       const want = Math.atan2(vx, vz);
-      heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * (1 - Math.exp(-10 * dt));
+      // (nadando o deslizándose el cuerpo va acostado: girarlo rápido barre los pies a mucha velocidad)
+      const turnRate = pose === 'swim' || pose === 'slide' ? 3 : 10;
+      heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * (1 - Math.exp(-turnRate * dt));
     }
     if (face && flat <= 0.3) {
       const want = Math.atan2(face.x, face.z);
@@ -154,7 +156,8 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
     if (!onFloor && wasOnFloor) {
       crouchV -= 0.25;
       airLead = ahead(0) >= ahead(1) ? 0 : 1;   // la que va adelante en el aire, fija todo el salto
-      for (const f of feet) { f.rel.subVectors(f.pos, body).setY(f.pos.y + ANKLE - body.y); f.relGoal.copy(f.rel); }   // en el aire `pos` es el tobillo
+      // en el aire `pos` es el tobillo: sale de donde se ve (deslizándose o rodando, no de donde iba el paso)
+      feet.forEach((f, i) => { f.rel.subVectors(J[i ? 'ankleR' : 'ankleL'], body); f.relGoal.copy(f.rel); });
     }
     wasOnFloor = onFloor;
     lastVy = velocity.y ?? 0;
@@ -304,9 +307,10 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
       J[`hand${s}`].copy(J[`elbow${s}`]).addScaledVector(dirF, FORE);
     }
 
-    if (roll != null || rolling != null) tuck(roll);
+    tuck(roll, dt);
     for (const name in poseW) {
-      poseW[name] = approach(poseW[name], pose === name ? 1 : 0, pose === name ? 12 : 7, dt);
+      // (poses lejos de la de andar: entrar más rápido que esto hacía saltar manos y pies)
+      poseW[name] = approach(poseW[name], pose === name ? 1 : 0, pose === name ? 6 : 5, dt);
       if (poseW[name] > 0.001) posed(POSES[name](time), smooth(poseW[name]));
     }
     draw();
@@ -314,11 +318,17 @@ export function createStickman({ height = 1.7, color = 0xd9d2c5, groundAt = () =
 
   /** La voltereta: el ovillo girando alrededor de su centro, mezclado con la pose de andar al entrar y al salir. */
   const tc = new THREE.Vector3(), tv = new THREE.Vector3();
-  function tuck(roll) {
-    if (roll == null) { rolling = null; return; }
-    rolling = roll;
-    const w = smooth(THREE.MathUtils.clamp(roll / 0.2, 0, 1)) * (1 - smooth(THREE.MathUtils.clamp((roll - 0.75) / 0.25, 0, 1)));
-    const turn = smooth(THREE.MathUtils.clamp((roll - 0.1) / 0.75, 0, 1)) * Math.PI * 2;
+  let tuckW = 0, turn = 0;
+  function tuck(roll, dt) {
+    // cortada a mitad (saltó, se colgó), la voltereta se suelta con un resorte desde donde iba, sin seguir girando
+    if (roll != null) {
+      const w = smooth(THREE.MathUtils.clamp(roll / 0.2, 0, 1)) * (1 - smooth(THREE.MathUtils.clamp((roll - 0.75) / 0.25, 0, 1)));
+      tuckW = Math.abs(w - tuckW) > 0.3 ? approach(tuckW, w, 14, dt) : w;
+      turn = smooth(THREE.MathUtils.clamp((roll - 0.1) / 0.75, 0, 1)) * Math.PI * 2;
+    } else tuckW = approach(tuckW, 0, 9, dt);
+    rolling = roll ?? (tuckW > 0.5 ? 1 : null);
+    if (tuckW < 0.001) return;
+    const w = tuckW;
     tc.copy(body).addScaledVector(UP, TUCK_R * h);
     const put = (name, [f, u], sideW = 0) => {
       tv.copy(fwd).multiplyScalar(f * h).addScaledVector(UP, u * h).applyAxisAngle(right, -turn).addScaledVector(right, sideW).add(tc);

@@ -14,15 +14,15 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { openLab, outDir } from './lab.mjs';
+import { median, poseJumps } from './anim-measure.mjs';
 
-const FPS = 60, BONES = ['Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Hips'];
+const FPS = 60;
 /** Tramos parejos del recorrido (s) para los pies: [nombre, desde, hasta]. */
 const STEADY = [['quieto', 0.5, 2], ['caminar', 3.2, 5], ['correr', 6, 8], ['correr de nuevo', 9.6, 11], ['caminar de nuevo', 12, 14], ['quieto de nuevo', 15, 16], ['agachado', 20.3, 22.4]];
 /** Filas de la hoja: [nombre, desde, hasta]; 8 cuadros cada una. */
 const SHEET = [['quieto a caminar', 1.9, 2.6], ['caminar a correr', 4.9, 5.6], ['salto corriendo', 7.95, 9.3], ['correr a caminar', 10.95, 11.6], ['caminar a quieto', 13.9, 14.6], ['salto parado', 15.95, 17.7], ['agacharse y andar', 18.4, 20.2], ['rodar', 26.45, 27.4], ['dash', 28.7, 29.9]];
 const PER_ROW = 8, TILE = [200, 300];
 
-const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] ?? 0; };
 
 export async function animCheck() {
   const lab = await openLab({ width: 640, height: 480 }), dir = outDir('anim');
@@ -38,24 +38,7 @@ export async function animCheck() {
       if (want.includes(f) && !shots.has(f)) shots.set(f, await page.screenshot({ clip: { x: 320 - TILE[0] / 2, y: 90, width: TILE[0], height: TILE[1] } }));
     }
 
-    // saltos de pose, a 30 cuadros por segundo y respecto del cuerpo
-    const at30 = frames.filter((_, i) => i % 2 === 1);
-    const rel = (fr, b) => fr.bones[b].map((v, k) => v - fr.body[k]);
-    const speeds = at30.map((fr, i) => {
-      if (!i) return { max: 0, bone: '' };
-      let max = 0, bone = '';
-      for (const b of BONES) {
-        const p = rel(fr, b), q = rel(at30[i - 1], b), v = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 30;
-        if (v > max) { max = v; bone = b; }
-      }
-      return { max, bone };
-    });
-    const jumps = [];
-    speeds.forEach((s, i) => {
-      const near = [...speeds.slice(Math.max(1, i - 3), i), ...speeds.slice(i + 1, i + 4)].map((x) => x.max);
-      const med = median(near);
-      if (i > 3 && s.max > 1.2 && s.max > 2.2 * med) jumps.push({ t: +at30[i].t.toFixed(2), state: at30[i].state, bone: s.bone, speed: +s.max.toFixed(1), near: +med.toFixed(1) });
-    });
+    const jumps = poseJumps(frames);
 
     // pies
     const feet = STEADY.map(([name, a, b]) => {
