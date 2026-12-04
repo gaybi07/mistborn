@@ -202,7 +202,7 @@ print("pares sin receta", missing, "| problemas", bad)
 
 def cost(rr): return len(rr) + (1 if "A" in rr else 0)
 def rec_text(rr): return " · ".join(f"{v} % {M[k].lower()}" for k, v in sorted(rr.items(), key=lambda kv: (-kv[1], ORDER.index(kv[0]))))
-def req_text(rr): return ", ".join(f"{M[k].lower()} {v // 5}" for k, v in sorted(rr.items(), key=lambda kv: ORDER.index(kv[0])))
+def req_text(rr): return ", ".join(f"{M[k].lower()} {v // 10}" for k, v in sorted(rr.items(), key=lambda kv: ORDER.index(kv[0])))
 
 if len(sys.argv) > 1 and sys.argv[1] == "escribir":
     import os
