@@ -1,6 +1,7 @@
 // La página: arma lo que se dibuja y corre el único bucle. Cada cuadro: el reloj avanza, el mundo se mueve con su dt,
 // y se dibuja. Por ahora hay cielo, sol y el suelo de Luthadel con cámara libre; lo demás se suma en las tareas
 // siguientes (docs/migracion-web.md).
+//   ?hora= ?clima= ?niebla= ?bruma=0   la hora, el clima y la niebla (W8, ver world/weather.js; T, Y y U los cambian)
 //   ?crater        cava un cráter de prueba en la Plaza Central (C cava donde mira la cámara)
 //   ?lag=ms        gasta tantos ms por cuadro, para probar la calidad automática como en una máquina lenta
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
@@ -17,6 +18,9 @@ import { createWall } from './demos/wall.js';
 import { createSwatches } from './demos/swatches.js';
 import { createTerrain } from './world/terrain.js';
 import { createFreeCam } from './freecam.js';
+import { createSky } from './world/sky.js';
+import { createWeather } from './world/weather.js';
+import { paint } from './paint.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
@@ -28,26 +32,13 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);
 camera.position.set(0, 6, 18);
 
-// Cielo de Luthadel: ceniza arriba, un horizonte rojizo. Una esfera vista de adentro; el color sale del alto de la vista.
-const ASH = new THREE.Color(0x5a5048), DUSK = new THREE.Color(0xb0705a);
-scene.fog = new THREE.Fog(DUSK, 60, 600);
-scene.add(new THREE.Mesh(
-  new THREE.SphereGeometry(1000, 32, 16),
-  new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uTop: { value: ASH }, uLow: { value: DUSK } },
-    vertexShader: /* glsl */ `varying float vUp; void main() { vUp = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `varying float vUp; uniform vec3 uTop; uniform vec3 uLow; void main() { gl_FragColor = vec4(mix(uLow, uTop, smoothstep(-0.05, 0.4, vUp)), 1.0);
-      #include <colorspace_fragment>
-    }`,
-  }),
-));
-
-const sun = new THREE.DirectionalLight(0xffd2a8, 2.2);
-sun.position.set(40, 60, 20);
+// El sol (o la luna) y la luz de ambiente; sus colores, el cielo y la niebla los pone weather.js según hora y clima.
+const sun = new THREE.DirectionalLight();
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 200 });
-scene.add(sun, new THREE.HemisphereLight(0x8a8078, 0x3a3028, 1.2));
+const ambient = new THREE.HemisphereLight();
+scene.add(sun, sun.target, ambient);
+const sky = createSky(scene);
 
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
 floor.rotation.x = -Math.PI / 2;
@@ -68,6 +59,7 @@ quality.onChange((set) => {
   renderer.shadowMap.needsUpdate = true;
 });
 const stats = createStats(renderer, quality);
+const weather = createWeather({ scene, sun, ambient, sky });
 
 /** Un aviso al pie de la pantalla (por ahora: por qué no hay destrucción). */
 function say(text) {
@@ -125,6 +117,8 @@ function frame(real) {
     camera.position.set(Math.sin(a) * 18, 6, Math.cos(a) * 18);
     camera.lookAt(0, 1, 0);
   }
+  weather.update(clock.time, camera, renderer.domElement.height);
+  sky.bake(renderer, clock.time, clock.frame);
   if (demo) { demo.update(clock.dt); demo.draw(); }
   if (clock.frame % quality.set.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
@@ -141,4 +135,4 @@ window.lab = {
   },
 };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, paint };

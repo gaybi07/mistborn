@@ -9,16 +9,49 @@ import * as THREE from 'three';
 
 export const MAT = { DIRT: 0, COBBLE: 1, STONE: 2, WOOD: 3, TILE: 4, ROCK: 5 };
 
-/** Compartido por todos los materiales pintados. */
-export const paint = { ash: { value: 0.3 } };
+/** Compartido por todos los materiales pintados: la ceniza posada (0–1), la bruma negra (densidad y color) y el reloj. */
+export const paint = { ash: { value: 0.3 }, mist: { value: 0 }, mistColor: { value: new THREE.Color() }, time: { value: 0 } };
+
+// La niebla de distancia exponencial como la de Godot (la de three es al cuadrado), y la bruma: nubes negras que se
+// arrastran por las calles con el viento, más densas a ras del suelo (dark_mist.gdshader). Se mira el ruido en el
+// píxel y a mitad de camino hacia la cámara, así una nube delante oscurece lo de atrás.
+const FOG_GLSL = /* glsl */ `
+  #ifdef USE_FOG
+    #ifdef FOG_EXP2
+      float fogF = 1.0 - exp(-fogDensity * vFogDepth);
+    #else
+      float fogF = smoothstep(fogNear, fogFar, vFogDepth);
+    #endif
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogF);
+    // la bruma va encima de la niebla (si no, de noche la niebla la tapa a los pocos metros) y se apaga entre 80 y
+    // 120 m, como la caja de bruma de Godot que sigue a la cámara: lo lejano queda gris
+    if (uMist > 0.0 && vFogDepth < 120.0) {
+      vec3 wind = vec3(1.6, 0.12, 0.7) * uTime;
+      vec3 mid = mix(cameraPosition, vWPos, min(1.0, 40.0 / max(vFogDepth, 1.0)) * 0.5);
+      float c = 0.0;
+      for (int i = 0; i < 2; i++) {
+        vec3 at = i == 0 ? vWPos : mid;
+        float big = pNoise3((at - wind) * 0.04), fine = pNoise3((at - wind.zyx * 1.7) * 0.13);   // nubes de ~25 m
+        c += 0.5 * smoothstep(0.4, 0.72, big * 0.72 + fine * 0.28) * (1.0 - smoothstep(11.0, 45.0, at.y));
+      }
+      float m = (1.0 - exp(-uMist * c * min(vFogDepth, 60.0))) * (1.0 - smoothstep(80.0, 120.0, vFogDepth));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, m);
+    }
+  #endif`;
 
 // Paletas de los sombreadores de Godot (terrain, cobblestone, planks, building), un poco más claras: acá no hay
 // texturas PBR que levanten el detalle.
 export const PAINT_GLSL = /* glsl */ `
-  uniform float uAsh;
+  uniform float uAsh, uMist, uTime; uniform vec3 uMistColor;
   varying float vMat; varying vec3 vWPos; varying vec3 vWNrm;
   float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   vec2 pHash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+  float pHash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float pNoise3(vec3 p) {
+    vec3 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(pHash3(i), pHash3(i + vec3(1, 0, 0)), u.x), mix(pHash3(i + vec3(0, 1, 0)), pHash3(i + vec3(1, 1, 0)), u.x), u.y),
+               mix(mix(pHash3(i + vec3(0, 0, 1)), pHash3(i + vec3(1, 0, 1)), u.x), mix(pHash3(i + vec3(0, 1, 1)), pHash3(i + vec3(1, 1, 1)), u.x), u.y), u.z);
+  }
   float pNoise(vec2 p) {
     vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
     return mix(mix(pHash(i), pHash(i + vec2(1, 0)), u.x), mix(pHash(i + vec2(0, 1)), pHash(i + vec2(1, 1)), u.x), u.y);
@@ -98,7 +131,7 @@ export const PAINT_GLSL = /* glsl */ `
 export function createPaint({ vertexColors = false, extra } = {}) {
   const material = new THREE.MeshLambertMaterial({ vertexColors });
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uAsh = paint.ash;
+    Object.assign(shader.uniforms, { uAsh: paint.ash, uMist: paint.mist, uMistColor: paint.mistColor, uTime: paint.time });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aMat; varying float vMat; varying vec3 vWPos; varying vec3 vWNrm;')
       .replace('#include <worldpos_vertex>', /* glsl */ `#include <worldpos_vertex>
@@ -109,9 +142,12 @@ export function createPaint({ vertexColors = false, extra } = {}) {
         vWPos = (modelMatrix * pw).xyz; vWNrm = mat3(modelMatrix) * pn; vMat = aMat;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${PAINT_GLSL}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(vMat, diffuseColor.rgb, vWPos, PAINT_NORMAL);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(vMat, diffuseColor.rgb, vWPos, PAINT_NORMAL);')
+      .replace('#include <fog_fragment>', FOG_GLSL);
     shader.fragmentShader = '#ifndef PAINT_NORMAL\n#define PAINT_NORMAL normalize(vWNrm)\n#endif\n' + shader.fragmentShader;
     extra?.(shader);
   };
+  // (three junta los programas por el texto de onBeforeCompile, que es el mismo para todos: lo distingue `extra`)
+  material.customProgramCacheKey = () => `paint:${extra ?? ''}`;
   return material;
 }

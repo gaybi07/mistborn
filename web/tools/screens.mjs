@@ -7,6 +7,10 @@ import { openLab, outDir } from './lab.mjs';
 export const SHOTS = [
   { name: 'inicio', query: '?q=high', steps: 60 },
   { name: 'crater', query: '?q=high&crater', steps: 10 },
+  { name: 'noche', query: '?q=high&hora=noche&bruma=0', steps: 60 },
+  { name: 'bruma', query: '?q=high&hora=noche&niebla=mucha', steps: 60 },
+  { name: 'ceniza', query: '?q=high&clima=ceniza', steps: 60 },
+  { name: 'lluvia', query: '?q=high&clima=lluvia', steps: 60 },
   { name: 'cajas', query: '?q=high&demo=cajas', steps: 240 },
   { name: 'muro', query: '?q=high&demo=muro', steps: 300 },
   { name: 'materiales', query: '?q=high&demo=materiales', steps: 60 },
