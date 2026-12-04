@@ -8,7 +8,7 @@
 //   ?demo=cajas    500 cajas con la física de destrucción (W4)
 //   ?demo=muro     un muro de piedra soldado que se derrumba siguiendo la carga (W5)
 //   ?demo=materiales  una muestra de cada material pintado (W7)
-//   ?demo=vin      Vin anda, corre y salta con su rig y sus mezclas (W11, W12)
+//   ?demo=monigote  el monigote anda, corre y salta con su animación procedural
 import * as THREE from 'three';
 import { flags } from './flags.js';
 import { createClock } from './clock.js';
@@ -18,7 +18,7 @@ import { createPhysics, missing } from './physics/physics.js';
 import { createBoxes } from './demos/boxes.js';
 import { createWall } from './demos/wall.js';
 import { createSwatches } from './demos/swatches.js';
-import { createVin } from './demos/vin.js';
+import { createMonigote } from './demos/monigote.js';
 import { createTerrain } from './world/terrain.js';
 import { createWater } from './world/water.js';
 import { createFreeCam } from './freecam.js';
@@ -82,7 +82,7 @@ const DEMOS = { cajas: createBoxes, muro: createWall };
 const makeDemo = DEMOS[flags.get('demo')];
 const physics = makeDemo ? await createPhysics() : null;
 const demo = physics ? makeDemo(physics, scene, camera)
-  : flags.get('demo') === 'materiales' ? createSwatches(scene) : flags.get('demo') === 'vin' ? await createVin(scene) : null;
+  : flags.get('demo') === 'materiales' ? createSwatches(scene) : flags.get('demo') === 'monigote' ? createMonigote(scene) : null;
 if (makeDemo && !physics) say(`Sin destrucción: ${missing}`);
 if (flags.get('demo') !== 'cajas') pillar.visible = false; // (solo las cajas lo usan)
 

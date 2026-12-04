@@ -86,7 +86,10 @@ millón de cuerpos y no entra.
 ## 3. Decisiones (✅ = tomada)
 
 - ✅ Rama `web-migration` desde `develop`. El intento `migracion-web` se borró.
-- ✅ Escenario por código con shader pintado. Los personajes siguen siendo modelos de Meshy, optimizados.
+- ✅ Escenario por código con shader pintado.
+- ✅ **Personajes (4/12/2026):** por ahora monigotes con animación procedural propia (`web/src/character/stickman.js`),
+  no los modelos ni los clips de Godot. Lo de Vin con Meshy (W11, W12) quedó en la historia (`583e434`). Las reglas de
+  animación de `CLAUDE.md` (solo clips reales) son del juego en Godot; a los monigotes los mide `web/tools/anim-check.mjs`.
 - ✅ Física de destrucción con three-avbd. Personas y monedas cinemáticas. Sin WebGPU, sin destrucción.
 - ❓ **Estética:** Luthadel pasa a un estilo propio y pintado, sin los modelos de Quaternius, Radchenko ni KayKit.
   Hay que acordarlo con Gabi.
@@ -142,12 +145,13 @@ Tamaño: **S** cabe holgada en una sesión. **M** usa buena parte de una sesión
 | ✅ W9 | Pasada final: tono, brillo barato y viñeta, según la calidad | Encendido contra apagado: diferencia de 1 ms o menos en baja | S |
 | ✅ W10 | Agua del río (`water.gdshader`) | El río se ve en capturas; el presupuesto se cumple | S |
 
-### C. Vin
+### C. El personaje
 
 | # | Tarea | Listo cuando | Tam. |
 |---|---|---|---|
 | ✅ W11 | `web/tools/assets.mjs` con `gltf-transform`: reducción a unos 15 mil triángulos, WebP, meshopt, clips aparte | Vin pesa menos de 5 MB; los originales no se tocan | M |
 | ✅ W12 | Vin con su tabla de clips generada de `hero_clips.gd` y mezclas de 0,08–0,16 s al entrar y 0,3 s al salir | Quieto, caminar, correr y saltar se mezclan bien | M |
+| ✅ W12b | Monigote con animación procedural: pasos que se clavan en el piso, IK de piernas y brazos, resortes (reemplaza W11 y W12) | `anim-check`: sin saltos de pose, el pie apoyado no patina, la cadera no se hunde | M |
 | ⬜ W13 | Controlador cinemático: cápsula contra terreno y BVH; caminar, correr, saltar, caer; cámara en tercera persona (de `player.gd`) | Vin camina por la ciudad sin atravesar nada | M |
 | ⬜ W14a | Rodar, *dash* y agacharse | Cada uno con su clip y su prueba | M |
 | ⬜ W14b | Agarrarse a bordes, nadar y deslizarse | Cada uno con su clip y su prueba | M |
