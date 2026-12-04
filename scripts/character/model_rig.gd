@@ -417,7 +417,8 @@ var _spin := 0.0
 ## anima se junta y se aplica en el siguiente cuadro que sí.
 var _pending_dt := 0.0
 var _frame := 0
-const NEAR_ANIM := 20.0
+const NEAR_ANIM := 12.0  # a cada cuadro solo los de cerca; hasta MID_ANIM, cada 2 (la gente de la plaza costaba ~4 ms)
+const MID_ANIM := 30.0
 const FAR_ANIM := 60.0
 ## Capa de bruma y frascos del inventario: siguen a los huesos del cuello y la cadera.
 var _cloak_anchor: Node3D
@@ -1429,7 +1430,7 @@ func _process(delta: float) -> void:
 		var every := 1
 		if cam:
 			var d := cam.global_position.distance_to(global_position)
-			every = 1 if d < NEAR_ANIM else (3 if d < FAR_ANIM else 8)
+			every = 1 if d < NEAR_ANIM else (2 if d < MID_ANIM else (3 if d < FAR_ANIM else 8))
 		_near = every == 1
 		_frame += 1
 		if _frame % every != 0:

@@ -12,6 +12,11 @@ const CASES := {
 	"correr_espada": {"weapon": 2, "move_speed": 5.0}, "caminar_escudo": {"weapon": 2, "shield": true, "move_speed": 1.6},
 	"caminar_puños": {"brace": 1.0, "move_speed": 1.6},
 	"rodar": {"roll": true}, "aterrizar": {"land": true},
+	# Feruquimia de cuerpo entero (HeroClips.STATES feru_*, ver Feruchemy.BODY): en el lugar, el pie apoyado no debería moverse.
+	"feru_ancla": {"spell": "feru_anchor", "dur": 0.75}, "feru_agarre": {"spell": "feru_grab", "dur": 1.5},
+	"feru_empujon": {"spell": "feru_shove", "dur": 0.5}, "feru_siesta": {"spell": "feru_nap", "dur": 1e9},
+	"feru_aterrizaje": {"spell": "feru_lead_land", "dur": 0.9}, "feru_levantarse": {"spell": "feru_rise", "dur": 1.8},
+	"feru_curarse": {"spell": "feru_mend", "dur": 1.2},
 }
 func _init() -> void:
 	Art.player_model = "vin"
@@ -52,6 +57,7 @@ func _init() -> void:
 			if t >= 1.0 and t - DT < 1.0:
 				if c.has("roll"): rig.play_roll(0.5)
 				if c.has("land"): rig.play_land(0.8)
+				if c.has("spell"): rig.play_spell(c["spell"], c["dur"])
 			rig.set_process(false)
 			rig._process(DT)
 			await process_frame
@@ -63,7 +69,7 @@ func _init() -> void:
 			if t > 1.0:
 				lows.append(h)
 				hips.append((skel.global_transform * skel.get_bone_global_pose(rig._bones["hips"]).origin))
-				if prev[low] != null and h < 0.04 and spd > 0.0:
+				if prev[low] != null and h < 0.04 and (spd > 0.0 or c.has("spell")):
 					var v: Vector3 = (p[low] - prev[low]) / DT
 					v.y = 0.0
 					slides.append(absf(v.length() - spd))
@@ -79,7 +85,7 @@ func _init() -> void:
 		lows.sort()
 		var hx: Array = hips.map(func(v: Vector3) -> float: return Vector2(v.x, v.z).length())
 		var line := "%-15s estado=%-14s suela: min %+.3f  mediana %+.3f  max %+.3f" % [name, rig._state, lows[0], lows[lows.size() / 2], lows[-1]]
-		if spd > 0.0:
+		if (spd > 0.0 or c.has("spell")) and not slides.is_empty():
 			slides.sort()
 			fspd.sort()
 			line += " | patina: mediana %.2f m/s  p90 %.2f (cuerpo %.1f, pie %.2f, clip %s)" % [slides[slides.size() / 2], slides[int(slides.size() * 0.9)], spd, fspd[fspd.size() / 2], rig._resolved.get(rig._state + rig._suffix(rig._state), rig._resolved.get(rig._state, {})).get("name", "?")]

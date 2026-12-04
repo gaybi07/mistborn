@@ -17,11 +17,12 @@ const HAZEKILLER_POST := Vector2(-620, 620)
 ## [modelo, XZ, radio por el que pasea]. Los lugares salen de Story.PLACES. "Soldado" y "Obligador" son de la guardia imperial.
 const PEOPLE := [
 	["GordoNoble", Vector2(-18, 10), 18.0], ["gente/Dama1", Vector2(-29, 30), 18.0], ["gente/Noble1", Vector2(25, 14), 18.0],
-	["gente/Dama2", Vector2(16, 2), 18.0], ["gente/Noble2", Vector2(-29, 14), 18.0], ["res://assets/skaa/NobleH3.glb", Vector2(-5, 14), 18.0],
+	["gente/Dama2", Vector2(16, 2), 18.0], ["gente/Noble2", Vector2(-29, 14), 18.0], ["rigify/NobleH3", Vector2(-5, 14), 18.0],
 	["gente/Alomantico1", Vector2(10, -20), 18.0], ["gente/SkaaViejo", Vector2(-20, -16), 12.0], ["gente/SkaaNino2", Vector2(-12, 22), 16.0],
-	# Guardia de la ciudad (G25): de a dos en las entradas de la plaza y en el mercado.
-	["Guardia", Vector2(36, -3), 0.0], ["Guardia", Vector2(36, 3), 0.0], ["Guardia", Vector2(-36, -3), 0.0], ["Guardia", Vector2(-36, 3), 0.0],
-	["Guardia", Vector2(52, -165), 4.0], ["Guardia", Vector2(88, -165), 4.0],
+	# Guardia de la ciudad (G25): de a dos en las entradas de la plaza y en el mercado. Soldados mientras el guardia
+	# imperial nuevo (GuardiaImp) espera su rig.
+	["Soldado", Vector2(36, -3), 0.0], ["Soldado", Vector2(36, 3), 0.0], ["Soldado", Vector2(-36, -3), 0.0], ["Soldado", Vector2(-36, 3), 0.0],
+	["Soldado", Vector2(52, -165), 0.0], ["Soldado", Vector2(88, -165), 0.0],
 	["Obligador", Vector2(14, 0), 0.0], ["Obligador", Vector2(4.3, 13.3), 0.0], ["Obligador", Vector2(-11.3, 8.2), 0.0],
 	["Obligador", Vector2(-11.3, -8.2), 0.0], ["Obligador", Vector2(4.3, -13.3), 0.0],
 	["Terrisano", Vector2(-57, 176), 5.0], ["Clubs", Vector2(-63, 177), 3.0], ["Ham", Vector2(-53, 173), 5.0],
@@ -29,6 +30,7 @@ const PEOPLE := [
 	["Spook", Vector2(-46, 171), 3.0],
 	["Elend", Vector2(-217, -238), 6.0], ["Straff", Vector2(-205, -241), 4.0],
 	["Cett", Vector2(-110, -70), 0.0], ["Jastes", Vector2(290, -10), 6.0],
+	["Yomen", Vector2(170, -200), 3.0],  # G11: con el modelo del obligador, frente al Ministerio
 	["NinoSkaa", Vector2(-100, 330), 22.0], ["NinaSkaa", Vector2(-92, 324), 22.0],
 	["NinaSkaa", Vector2(-280, 250), 6.0],  # Tesa, en los corrales
 	["Soldado", Vector2(95, 325), 0.0], ["Soldado", Vector2(90, 331), 0.0], ["Soldado", Vector2(86, 330), 0.0],
@@ -40,7 +42,7 @@ const PEOPLE := [
 	["Soldado", Vector2(-15, 603), 0.0], ["Soldado", Vector2(2, 603), 0.0],
 	["Soldado", Vector2(-17, 828), 0.0], ["Soldado", Vector2(0, 828), 0.0],
 	# Campamento koloss (KolossCamp): junto a la hoguera del centro y a las fogatas de los corros.
-	["KolossAdulto", Vector2(640, -330), 10.0], ["KolossJoven", Vector2(612, -322), 10.0], ["KolossJoven", Vector2(668, -338), 10.0],
+	["KolossJefe", Vector2(640, -330), 10.0], ["KolossJoven", Vector2(612, -322), 10.0], ["KolossJoven", Vector2(668, -338), 10.0],
 	["KolossJoven", Vector2(670, -290), 10.0], ["KolossAdulto", Vector2(600, -365), 10.0], ["KolossJoven", Vector2(650, -385), 10.0],
 	["KolossJoven", Vector2(700, -330), 10.0], ["KolossJoven", Vector2(585, -300), 10.0],
 	# Espectros de la bruma (MistWraith), de a tres: en el camino del oeste (yendo al foso) y en el borde del bosque.
@@ -89,7 +91,6 @@ func _ready() -> void:
 		_posts.append({"gate": ["vendedor", v[1], v[3], Vector2.RIGHT], "node": null, "at": v[1], "spec": v})
 	for model in ["KolossJoven", "KolossAdulto", "LordRuler", "MistbornHood", "Mataneblino", "Soldado", "GordoNoble", "Obligador", "Espectro"]:
 		_keep.append(load(Art.MESHY % model))
-	_keep.append(load(Art.GUARD_MODEL))
 
 
 func _process(delta: float) -> void:
@@ -188,13 +189,12 @@ static func _person(spec: Array) -> Npc:
 		var wraith := MistWraith.new()
 		wraith.roam_radius = spec[2]
 		return wraith
-	if spec[0] in ["Soldado", "Obligador", "KolossJoven", "KolossAdulto"]:
+	if spec[0] in ["Soldado", "Obligador", "KolossJoven", "KolossAdulto", "KolossJefe", "Violento", "Lanzamonedas"]:
 		var guard := Champion.new()
 		guard.kit = spec[0]
 		return guard
 	var c := Citizen.new()
-	c.meshy_model = Art.GUARD_MODEL if spec[0] == "Guardia" else spec[0]
-	c.brave = spec[0] == "Guardia"
+	c.meshy_model = "Obligador" if spec[0] == "Yomen" else spec[0]
 	c.roam_radius = spec[2]
 	if spec[0] == "Cett":
 		c.add_child((load("res://assets/quaternius/props/Bench_1.glb") as PackedScene).instantiate())

@@ -45,7 +45,7 @@ func use(id: StringName) -> bool:
 		return false
 	if not _use(id):
 		return false
-	_ready_ms[id] = now + int(float(cooldowns[id]) * 1000.0)
+	_ready_ms[id] = now + int(float(cooldowns[id]) * player.feru.cooldown_mult() * 1000.0)  # cinc de feruquimia
 	return true
 
 

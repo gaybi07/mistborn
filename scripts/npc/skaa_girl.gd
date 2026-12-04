@@ -1,11 +1,11 @@
 class_name SkaaGirl
 extends Node3D
-## Nena skaa: camina de un punto a otro de la calle, se sienta en el piso un rato y se levanta. Todo sale de los clips
-## del modelo: Walking_Woman y Arise, que al revés es sentarse. Sin colisión, no se le puede pegar.
+## Nena skaa: camina de un punto a otro de la calle, se sienta en el piso un rato y se levanta. Clips: Walking y Arise,
+## que al revés es sentarse (ver Art.skaa_girl_rig). Sin colisión, no se le puede pegar.
 
-const MODEL := "res://assets/skaa/SkaaPilgrim.glb"
+const MODEL := "res://assets/meshy/gente/SkaaNina2.glb"
 const SIZE := 0.72
-const WALK_SPEED := 0.83  # Walking_Woman pisa a 1,15 m/s en tamaño adulto
+const WALK_SPEED := 1.0  # Walking pisa a 1,47 m/s con 1,8 m (ModelRig.ANIM_STRIDE): con 1,25 m, a 1,0
 const SIT_TIME := Vector2(4.0, 9.0)
 const TURN_SPEED := 5.0
 const FLOOR_TIME := 0.2  # segundo de Arise en el que está sentada en el piso

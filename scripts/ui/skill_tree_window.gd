@@ -193,6 +193,8 @@ func _build_header() -> Control:
 		t.button_pressed = tree == _tree
 		t.pressed.connect(func() -> void:
 			_tree = tree
+			_canvas.set_tree(tree)
+			_refresh()
 			_set_mode(_tree_mode))
 		header.add_child(t)
 	header.add_child(VSeparator.new())
@@ -290,8 +292,8 @@ func _refresh() -> void:
 	if SkillTree.find(_selected).is_empty():
 		_selected = &"steel_light_push"
 	_clear(_columns)
-	for metal: StringName in Allomancy.METALS:
-		if not SkillTree.skills_of(metal, &"allomancy").is_empty():
+	for metal: StringName in (Allomancy.METALS.keys() if _tree == &"allomancy" else FeruTree.METALS):
+		if not SkillTree.skills_of(metal, _tree).is_empty():
 			_columns.add_child(_column(metal))
 	_refresh_detail()
 	_refresh_slots()
@@ -360,7 +362,7 @@ func _refresh_slots() -> void:
 # ---------------------------------------------------------------- Columnas de metal
 
 func _column(metal: StringName) -> Control:
-	var color: Color = Allomancy.METALS[metal]["color"]
+	var color: Color = SkillTree.metal_info(metal)["color"]
 	var lvl := Progression.metal_level(metal)
 	var panel := _panel(Color(0.055, 0.065, 0.085), Color(color, 0.4), 14)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -378,12 +380,12 @@ func _column(metal: StringName) -> Control:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var name_l := Label.new()
-	name_l.text = String(Allomancy.METALS[metal]["label"]).to_upper()
+	name_l.text = String(SkillTree.metal_info(metal)["label"]).to_upper()
 	name_l.add_theme_font_size_override("font_size", 24)
 	name_l.add_theme_color_override("font_color", GOLD_SOFT)
 	names.add_child(name_l)
 	var tag := Label.new()
-	tag.text = METAL_TAGLINE.get(metal, "")
+	tag.text = METAL_TAGLINE.get(metal, "") if _tree == &"allomancy" else "Guarda: " + String(FeruTree.ATTRIBUTE.get(metal, "")).to_lower()
 	tag.modulate = DIM
 	names.add_child(tag)
 	head.add_child(names)
@@ -405,7 +407,7 @@ func _column(metal: StringName) -> Control:
 	box.add_child(pad)
 	box.add_child(HSeparator.new())
 
-	var skills := SkillTree.skills_of(metal, &"allomancy")
+	var skills := SkillTree.skills_of(metal, _tree)
 	for i in skills.size():
 		box.add_child(_skill_row(skills[i] as Dictionary, lvl, color, i > 0, i < skills.size() - 1))
 	return panel
@@ -558,7 +560,7 @@ func _refresh_detail() -> void:
 	_clear(_detail)
 	var s := SkillTree.find(_selected)
 	var metal: StringName = s["metal"]
-	var color: Color = Allomancy.METALS[metal]["color"]
+	var color: Color = SkillTree.metal_info(metal)["color"]
 	var lvl := Progression.metal_level(metal)
 	var unlocked := SkillTree.is_unlocked(s["id"])
 	var parts := SkillTree.tooltip_parts(_selected, Progression.skill_level(_selected))
@@ -583,7 +585,7 @@ func _refresh_detail() -> void:
 	name_l.custom_minimum_size.x = 100
 	names.add_child(name_l)
 	var sub := Label.new()
-	sub.text = "Nivel %d/%d · %s · %s" % [Progression.skill_level(_selected), SkillTree.max_level(_selected), kind, Allomancy.METALS[metal]["label"]]
+	sub.text = "Nivel %d/%d · %s · %s" % [Progression.skill_level(_selected), SkillTree.max_level(_selected), kind, SkillTree.metal_info(metal)["label"]]
 	sub.modulate = color.lightened(0.3)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size.x = 100

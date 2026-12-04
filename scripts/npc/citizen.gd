@@ -27,7 +27,6 @@ var _threat: Node3D
 var skaa := false
 var skaa_model := ""  # el del SkaaWorker que huye, para que no cambie de cara
 var meshy_model := ""  # personaje de Art.meshy_rig en vez de skaa o noble (los obligadores); "res://", Art.upright_rig
-var brave := false  # no huye (los guardias)
 const KOLOSS_FEAR := 14.0
 
 
@@ -84,7 +83,7 @@ func _think(delta: float) -> void:
 	if is_rioted():
 		_brawl()
 		return
-	if _player and not brave and not is_soothed() and _is_threatened():
+	if _player and not is_soothed() and _is_threatened():
 		if mode != Mode.FLEE:
 			_replan_at = 0.0
 		mode = Mode.FLEE

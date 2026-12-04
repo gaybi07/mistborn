@@ -65,13 +65,37 @@ const KITS := {
 			{"name": "Salto", "kind": "leap", "anim": "Basic_Jump", "dur": 2.4, "at": [0.17, 0.6], "range": [5.0, 12.0], "cooldown": 12.0},
 		],
 	},
+	# G14 (Y2): koloss jefe del campamento. El adulto más grande, más duro y con más alcance; con poca vida se golpea el
+	# pecho y se cura un poco (heal, debajo de la mitad).
+	"KolossJefe": {
+		"model": "KolossAdulto", "height": 3.7, "health": 750.0, "speed": 4.4, "weapons": ["res://assets/weapons/koloss_greatsword.glb"], "power_gap": 4.5,
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["run_fast_3_inplace"],
+				"flee": ["Running"], "down": ["Fall_Dead_from_Abdominal_Injury"]},
+		"cuts": {"Basic_Jump": [0.26, 0.56]},
+		"roar": ["Chest_Pound_Taunt", 3.8, 0.45],
+		"rage": ["Chest_Pound_Taunt", 3.0],
+		"blows": [
+			{"anim": "Charged_Slash", "dur": 1.9, "hits": [0.52], "damage": 1.8, "push": 11.0, "travel": 0.4},
+			{"anim": "Double_Combo_Attack", "dur": 2.4, "hits": [0.22, 0.42], "damage": 1.3, "push": 8.0, "travel": 0.5},
+			{"anim": "Triple_Combo_Attack", "dur": 3.6, "hits": [0.18, 0.35, 0.51], "damage": 1.1, "push": 8.0, "travel": 1.0},
+		],
+		"powers": [
+			{"name": "Aplastar", "kind": "area", "anim": "Heavy_Hammer_Swing", "dur": 1.9, "at": [0.82], "radius": 4.0, "damage": 2.0, "push": 13.0, "range": [0.0, 4.5], "cooldown": 7.0},
+			{"name": "Tajo ascendente", "kind": "cone", "anim": "Charged_Upward_Slash", "dur": 2.6, "at": [0.32], "damage": 1.5, "push": 15.0, "range": [0.0, 4.0], "cooldown": 9.0},
+			{"name": "Estocada", "kind": "dash", "anim": "Thrust_Slash", "dur": 2.6, "hits": [0.24, 0.46], "damage": 1.1, "push": 10.0, "range": [4.0, 11.0], "cooldown": 7.0},
+			{"name": "Salto", "kind": "leap", "anim": "Basic_Jump", "dur": 2.4, "at": [0.17, 0.6], "range": [5.0, 14.0], "cooldown": 10.0},
+			{"name": "Furia de sangre", "kind": "heal", "anim": "Chest_Pound_Taunt", "dur": 3.0, "at": [0.45], "amount": 0.15, "range": [0.0, 40.0], "cooldown": 25.0, "below": 0.5},
+		],
+	},
 	"KolossJoven": {
 		"height": 2.0, "health": 170.0, "speed": 5.8, "weapons": ["res://assets/weapons/koloss_axe.glb", "res://assets/weapons/koloss_axe.glb"], "power_gap": 7.0,
 		"states": {"idle": ["Lower_Weapon_Look_Raise"], "idle_armed": ["Lower_Weapon_Look_Raise"], "walk": ["Walking"], "run": ["Running"], "sprint": ["RunFast"],
 				"flee": ["Running"], "down": ["dying_backwards"]},
 		"cuts": {"Basic_Jump": [0.26, 0.56], "Charged_Axe_Chop": [0.35, 0.75]},
-		"roar": ["Charged_Spell_Cast", 2.4, 0.64],
-		"rage": ["Charged_Spell_Cast", 2.2],
+		# G13 (P16): el rugido del adulto (golpearse el pecho), prestado de su paquete: mismo esqueleto de Mixamo.
+		"donor": "KolossAdulto",
+		"roar": ["Chest_Pound_Taunt", 3.4, 0.45],
+		"rage": ["Chest_Pound_Taunt", 2.8],
 		"blows": [
 			{"anim": "Attack", "dur": 2.4, "hits": [0.38], "damage": 1.3, "push": 8.0, "travel": 0.3},
 			{"anim": "Left_Slash", "dur": 2.6, "hits": [0.25, 0.4], "damage": 0.8, "push": 5.0, "travel": 0.4},
@@ -98,6 +122,92 @@ const KITS := {
 			{"name": "Juicio", "kind": "cone", "anim": "Sword_Judgment", "dur": 3.4, "at": [0.23], "damage": 1.8, "push": 10.0, "range": [0.0, 5.0], "cooldown": 10.0},
 			{"name": "Doble giro", "kind": "area", "anim": "Double_Blade_Spin", "dur": 1.8, "at": [0.29, 0.63], "radius": 3.0, "damage": 0.9, "push": 6.0, "range": [0.0, 3.0], "cooldown": 9.0},
 			{"name": "Empujón", "kind": "cone", "anim": "Charged_Spell_Cast_1", "dur": 3.3, "at": [0.44], "damage": 0.6, "push": 15.0, "range": [2.0, 10.0], "cooldown": 12.0},
+		],
+	},
+	# G10: alománticos de banda (Story.FOES violento y lanzamonedas), con modelos de G25 y clips de la biblioteca de Vin.
+	# Violento (peltre): grandote a puños, aguanta mucho y golpea el piso.
+	"Violento": {
+		"model": "gente/Alomantico2", "height": 2.0, "health": 240.0, "speed": 5.6, "weapons": [], "power_gap": 5.0,
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["Running"],
+				"flee": ["Running"], "down": ["Knock_Down_1"]},
+		"blows": [
+			{"anim": "Punch_Combo", "dur": 2.2, "hits": [0.28, 0.52], "damage": 1.0, "push": 7.0, "travel": 0.5},
+			{"anim": "Punch_Forward_with_Both_Fists", "dur": 2.8, "hits": [0.17, 0.41], "damage": 1.3, "push": 10.0, "travel": 0.5},
+			{"anim": "Step_in_High_Kick", "dur": 1.3, "hits": [0.33], "damage": 1.1, "push": 9.0, "travel": 0.4},
+		],
+		"powers": [
+			{"name": "Golpe al suelo", "kind": "area", "anim": "Charged_Ground_Slam", "dur": 2.6, "at": [0.56], "radius": 3.5, "damage": 1.4, "push": 11.0, "range": [0.0, 3.5], "cooldown": 9.0},
+			{"name": "Puño volador", "kind": "dash", "anim": "Flying_Fist_Kick", "dur": 3.6, "hits": [0.63], "damage": 1.3, "push": 12.0, "range": [4.0, 9.0], "cooldown": 8.0},
+		],
+	},
+	# Lanzamonedas (acero): liviano, esquiva y pelea de lejos. shortcut: las monedas son un cono instantáneo sin proyectil;
+	# cambiarlo si se ve flojo al jugar (las del jugador están en SteelIron).
+	"Lanzamonedas": {
+		"model": "gente/Alomantico1", "height": 1.78, "health": 110.0, "speed": 6.2, "weapons": [], "power_gap": 3.0,
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["Running"],
+				"flee": ["Running"], "down": ["dying_backwards"]},
+		"dodge": ["Stand_Dodge", 1.1],
+		"cuts": {"Over_Shoulder_Throw": [0.45, 0.9]},  # medido con clip_measure: suelta a 0,81 del clip (0,8 del tramo)
+		"blows": [
+			{"anim": "Punch_Combo_2", "dur": 3.8, "hits": [0.6, 0.71], "damage": 0.5, "push": 4.0, "travel": 0.4},
+			{"anim": "Step_in_High_Kick", "dur": 1.3, "hits": [0.33], "damage": 0.6, "push": 6.0, "travel": 0.3},
+		],
+		"powers": [
+			{"name": "Monedas", "kind": "cone", "anim": "Over_Shoulder_Throw", "dur": 1.6, "at": [0.8], "damage": 0.7, "push": 5.0, "range": [3.0, 16.0], "cooldown": 3.5},
+			{"name": "Empujón", "kind": "cone", "anim": "Charged_Spell_Cast_1", "dur": 3.3, "at": [0.44], "damage": 0.4, "push": 16.0, "range": [1.5, 8.0], "cooldown": 10.0},
+		],
+	},
+	# G15 (Y3): el kandra pelea con el cuerpo que copia (body: Dockson, Breeze o Spook, ver QuestLog.kandra_host).
+	# Huesos de kandra: aguanta, pega duro a puños y se rearma (heal) cuando está mal.
+	"Kandra": {
+		"model": "Dockson", "height": 1.75, "health": 280.0, "speed": 5.8, "weapons": [], "power_gap": 4.5,
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["Running"],
+				"flee": ["Running"], "down": ["Knock_Down_1"]},
+		"dodge": ["Stand_Dodge", 1.1],
+		"blows": [
+			{"anim": "Punch_Combo", "dur": 2.2, "hits": [0.28, 0.52], "damage": 0.9, "push": 6.0, "travel": 0.5},
+			{"anim": "Step_in_High_Kick", "dur": 1.3, "hits": [0.33], "damage": 1.0, "push": 8.0, "travel": 0.4},
+			{"anim": "Punch_Forward_with_Both_Fists", "dur": 2.8, "hits": [0.17, 0.41], "damage": 1.1, "push": 9.0, "travel": 0.5},
+		],
+		"powers": [
+			{"name": "Puño volador", "kind": "dash", "anim": "Flying_Fist_Kick", "dur": 3.6, "hits": [0.63], "damage": 1.2, "push": 11.0, "range": [4.0, 9.0], "cooldown": 9.0},
+			{"name": "Rearmarse", "kind": "heal", "anim": "Charged_Spell_Cast", "dur": 2.4, "at": [0.5], "amount": 0.2, "range": [0.0, 40.0], "cooldown": 20.0, "below": 0.5},
+		],
+	},
+	# G17 (Y13): Kelsier y Vin como NPC, de aliados (ally) o rivales. Dagas con los combos de los héroes (los tramos y
+	# golpes de HeroClips.CUTS, pasados a fracción del tramo) y monedas y empujón como el lanzamonedas.
+	"Kelsier": {
+		"height": 1.8, "health": 340.0, "speed": 6.0, "weapons": ["res://assets/weapons/dagger_glass.glb", "res://assets/weapons/dagger_glass.glb"], "power_gap": 4.0,
+		"donor": "MistbornHood",
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["Running"],
+				"flee": ["Running"], "down": ["Dead"]},
+		"dodge": ["Stand_Dodge", 1.1],
+		"cuts": {"Right_Hand_Sword_Slash": [0.05, 0.7], "Double_Blade_Spin": [0.05, 0.4], "Over_Shoulder_Throw": [0.45, 0.9]},
+		"blows": [
+			{"anim": "Right_Hand_Sword_Slash", "dur": 1.6, "hits": [0.48], "damage": 0.9, "push": 5.0, "travel": 0.5},
+			{"anim": "Triple_Combo_Attack", "dur": 3.0, "hits": [0.18, 0.36, 0.52], "damage": 0.8, "push": 5.0, "travel": 0.8},
+		],
+		"powers": [
+			{"name": "Doble giro", "kind": "area", "anim": "Double_Blade_Spin", "dur": 1.8, "at": [0.29, 0.63], "radius": 3.0, "damage": 0.9, "push": 6.0, "range": [0.0, 3.0], "cooldown": 8.0},
+			{"name": "Monedas", "kind": "cone", "anim": "Over_Shoulder_Throw", "dur": 1.6, "at": [0.8], "damage": 0.8, "push": 6.0, "range": [3.0, 16.0], "cooldown": 4.0},
+			{"name": "Empujón", "kind": "cone", "anim": "Charged_Spell_Cast_1", "dur": 3.3, "at": [0.44], "damage": 0.5, "push": 16.0, "range": [1.5, 8.0], "cooldown": 10.0},
+		],
+	},
+	"Vin": {
+		"model": "VinCorregida", "height": 1.55, "health": 280.0, "speed": 6.6, "weapons": ["res://assets/weapons/dagger_glass.glb", "res://assets/weapons/dagger_glass.glb"], "power_gap": 3.5,
+		"donor": "MistbornHood",
+		"states": {"idle": ["Combat_Stance"], "idle_armed": ["Combat_Stance"], "walk": ["Walking"], "run": ["Running"], "sprint": ["Running"],
+				"flee": ["Running"], "down": ["Dead"]},
+		"dodge": ["Stand_Dodge", 1.1],
+		"cuts": {"Right_Hand_Sword_Slash": [0.05, 0.7], "Double_Blade_Spin": [0.05, 0.4], "Over_Shoulder_Throw": [0.45, 0.9]},
+		"blows": [
+			{"anim": "Right_Hand_Sword_Slash", "dur": 1.4, "hits": [0.48], "damage": 0.8, "push": 5.0, "travel": 0.5},
+			{"anim": "Triple_Combo_Attack", "dur": 2.7, "hits": [0.18, 0.36, 0.52], "damage": 0.7, "push": 5.0, "travel": 0.8},
+		],
+		"powers": [
+			{"name": "Doble giro", "kind": "area", "anim": "Double_Blade_Spin", "dur": 1.6, "at": [0.29, 0.63], "radius": 2.8, "damage": 0.8, "push": 6.0, "range": [0.0, 3.0], "cooldown": 7.0},
+			{"name": "Monedas", "kind": "cone", "anim": "Over_Shoulder_Throw", "dur": 1.5, "at": [0.8], "damage": 0.8, "push": 6.0, "range": [3.0, 16.0], "cooldown": 3.5},
+			{"name": "Empujón", "kind": "cone", "anim": "Charged_Spell_Cast_1", "dur": 3.0, "at": [0.44], "damage": 0.5, "push": 16.0, "range": [1.5, 8.0], "cooldown": 9.0},
 		],
 	},
 	"Obligador": {
@@ -127,6 +237,8 @@ const PROVOKE_RADIUS := 60.0
 
 ## Clave de KITS. shortcut: los inquisidores usan el modelo encapuchado, cambiarlo cuando haya uno propio.
 var kit := "MistbornHood"
+var ally := false  # G17: de tu lado: te sigue y va por los del bando enemigo (team 1)
+var body := ""  # otro modelo con el mismo kit (el kandra con el cuerpo que copia): clave de Art.CIVILIANS
 var _next_power := 0.0
 var _power_ready := {}  # nombre del poder -> cuándo se puede volver a usar
 var lord_powers: LordPowers  # solo el Lord Legislador
@@ -148,7 +260,15 @@ static func clips_of(kit_name: String) -> Array:
 
 
 func _role() -> String:
-	return "champion:" + kit
+	return "champion:" + kit + ("@" + body if body != "" else "")
+
+
+## El kandra de esta partida, con el cuerpo de quien reemplazó.
+static func kandra() -> Champion:
+	var k := Champion.new()
+	k.kit = "Kandra"
+	k.body = Story.NPCS[QuestLog.kandra_host()]["model"]
+	return k
 
 
 func can_be_tamed() -> bool:
@@ -175,14 +295,38 @@ func _setup() -> void:
 	if spec.get("passive", false):
 		remove_from_group(&"koloss")  # la gente no le escapa
 		add_to_group(&"passive_champion")
+	if ally:
+		team = 0
+		remove_from_group(&"koloss")
 
 
 ## Los pasivos no buscan pelea: te persiguen solo si les pegaste.
 func _pick_foe() -> void:
+	if ally:
+		_pick_enemy()
+		return
 	if not KITS[kit].get("passive", false):
 		super()
 		return
 	_foe = _player if _world_time < _provoked_until and not _player.call(&"is_down") else null
+
+
+## Aliado: anda cerca tuyo y va por el enemigo (team 1) más cercano; a vos no te ataca aunque le pegues.
+func _pick_enemy() -> void:
+	home = _player.global_position
+	roam_radius = 4.0
+	_provoked_until = 0.0
+	if _world_time < _next_foe and is_instance_valid(_foe) and not _foe.call(&"is_down"):
+		return
+	_next_foe = _world_time + 0.7
+	_foe = null
+	var best := NOTICE * 1.5
+	for n: Node3D in get_tree().get_nodes_in_group(&"combatant"):
+		if n.get(&"team") == 1 and not n.call(&"is_down"):
+			var d := n.global_position.distance_to(global_position)
+			if d < best:
+				best = d
+				_foe = n
 
 
 func take_hit(impulse: Vector3, damage: float, attacker: Node3D = null) -> void:

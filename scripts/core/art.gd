@@ -223,21 +223,20 @@ const NPC_MAX_HEIGHT := 3.0
 static var npc_use_koloss := true
 
 
-const SKAA_MODELS := ["res://assets/skaa/Skaa.glb", "res://assets/skaa/SkaaObrero.glb",
-	# G25: los que llegaron sin rig (tools/blender/rig_like_mistborn.py los pasa al esqueleto del Mistborn).
-	"res://assets/skaa/SkaaH1.glb", "res://assets/skaa/SkaaH1b.glb", "res://assets/skaa/SkaaH2.glb",
-	"res://assets/skaa/SkaaH3.glb", "res://assets/skaa/SkaaH4.glb", "res://assets/skaa/SkaaH5.glb",
-	"res://assets/skaa/SkaaH7.glb", "res://assets/skaa/SkaaM4.glb", "res://assets/skaa/SkaaM5.glb",
-	"res://assets/skaa/NobleH4.glb"]
+const SKAA_MODELS := ["res://assets/skaa/Skaa.glb", "res://assets/skaa/SkaaObrero.glb"]
+## Los 13 de G25 que llegaron sin rig: desde el 21/11, riggeados con Rigify y huesos de Mixamo (assets/meshy/rigify,
+## tools/blender/rigify_character.py); van por meshy_rig con los clips de la biblioteca. Los de assets/skaa (pesos del
+## Mistborn, deformaban mal) quedan en disco sin usar. No trabajan en las cuadrillas: cavar o cargar son clips del
+## esqueleto del Mistborn (falta buscarles equivalentes de Mixamo o ActionForge).
 ## Gente de la calle (G25). Los "res://" son de rig_like_mistborn (Art.upright_rig); el resto, claves de CIVILIANS.
 const NOBLES := ["GordoNoble", "gente/Noble1", "gente/Noble2", "gente/Dama1", "gente/Dama2", "gente/Alomantico1",
-	"gente/Alomantico3", "res://assets/skaa/NobleH3.glb", "res://assets/skaa/NobleH5.glb"]
+	"gente/Alomantico3", "rigify/NobleH3", "rigify/NobleH5"]
 const SKAA_PEOPLE := ["gente/SkaaMujer1", "gente/SkaaMujer2", "gente/SkaaMujer3", "gente/SkaaHombre6",
-	"gente/SkaaNina2", "gente/SkaaNino2", "gente/SkaaVieja", "gente/SkaaViejo", "gente/Alomantico2"]
-const VENDORS := ["res://assets/skaa/SkaaH4.glb", "gente/SkaaMujer1", "gente/SkaaMujer2", "gente/SkaaVieja",
-	"gente/Alomantico3", "gente/SkaaHombre6", "res://assets/skaa/SkaaH3.glb", "gente/SkaaMujer3",
-	"res://assets/skaa/NobleH4.glb", "res://assets/skaa/SkaaM5.glb"]
-const GUARD_MODEL := "res://assets/skaa/GuardiaImp.glb"
+	"gente/SkaaNina2", "gente/SkaaNino2", "gente/SkaaVieja", "gente/SkaaViejo", "gente/Alomantico2",
+	"rigify/SkaaH1", "rigify/SkaaH1b", "rigify/SkaaH2", "rigify/SkaaH3", "rigify/SkaaH5", "rigify/SkaaH7", "rigify/SkaaM4",
+	"rigify/SkaaM5", "rigify/NobleH4"]
+const VENDORS := ["rigify/SkaaH4", "gente/SkaaMujer1", "gente/SkaaMujer2", "gente/SkaaVieja",
+	"gente/Alomantico3", "gente/SkaaHombre6", "rigify/SkaaH3", "gente/SkaaMujer3", "rigify/NobleH4", "rigify/SkaaM5"]
 
 
 ## Skaa de Meshy con el esqueleto y las animaciones del Mistborn; lo que le falte, de KayKit y Mixamo.
@@ -261,12 +260,11 @@ static func upright_rig(model: String) -> ModelRig:
 	return rig
 
 
-## Nena skaa: modelo de Meshy ya riggeado (huesos de Mixamo), con sus propios clips.
+## Nena skaa (G12): SkaaNina2, de Meshy con huesos de Mixamo y textura (la vieja, SkaaPilgrim, tenía la cara deformada).
+## Trae caminar; quieta y levantarse (Arise, que al revés es sentarse) salen de la biblioteca de Vin. Tamaño de adulto:
+## SkaaGirl la achica.
 static func skaa_girl_rig() -> ModelRig:
-	var rig := ModelRig.new()
-	rig.model_path = "res://assets/skaa/SkaaPilgrim.glb"
-	rig.anim_overrides = {"walk": ["Walking_Woman"], "idle": ["Alert"], "get_up": ["Arise"]}
-	return rig
+	return _pack_rig("gente/SkaaNina2", 1.74, {"walk": ["Walking"], "idle": ["Idle_02"], "get_up": ["Arise"]})
 
 
 const MESHY := "res://assets/meshy/%s.glb"
@@ -283,6 +281,24 @@ const HERO_MIXAMO := "res://assets/mixamo/HeroMixamo.glb"
 ## Los bajados de Mixamo con esqueleto estándar (65 huesos; el Frisbee Throw y las guardias de puños y dagas, sobre
 ## CH36): otra pose de reposo, otro archivo. Se arma con todos sus FBX (Escritorio/Mistborn/ActionForge, *_mixamo.fbx).
 const HERO_MIXAMO_XBOT := "res://assets/mixamo/HeroMixamoXBot.glb"
+## Trabajos de las cuadrillas para los riggeados con Rigify (cavar, cosechar, arreglar, levantar, empujar, cargar...):
+## clips de la biblioteca de ActionForge bajados con esqueleto de Mixamo (tools/actionforge/export.mjs) más el
+## Pull Heavy Start de Mixamo. Se llaman work_<qué hacen>, sin "_loop" (Godot se lo saca al importar y no los encontraba).
+const AF_WORK := "res://assets/actionforge/AFWork.glb"
+## Cada tarea de SkaaWorker en los de Rigify (los de assets/skaa la hacen con los clips del Mistborn). Elegidos mirando
+## la hoja de cuadros del 21/11: Treechopping es el golpe de pico de la obra; Farm Harvest, agacharse a arrancar;
+## Farm Plantseed, de rodillas tocando el suelo; Fixing Kneeling, arreglar; Push y Walk Carry, bajados "In Place"
+## (se corrían 0,9 y 1,4 m por vuelta); Pull Heavy de Mixamo para tirar y levantar; brazos cruzados y la mano al
+## fuego para el descanso. Farm Watering y Pickup Table casi no se movían.
+const WORK_CLIPS := {
+	"dig": ["work_chop"], "kneel_pull": ["work_harvest"], "kneel_inspect": ["work_plant"], "kneel_work": ["work_fix"],
+	"push_heavy": ["work_push"], "pull_heavy": ["work_pull_heavy"], "iron_pull": ["work_pull_heavy"],
+	"lift_heavy": ["work_crouch"], "sad_idle": ["work_foldarms"], "warm_hands": ["work_torch"],
+	"carry_walk": ["work_carry"], "sad_walk": ["Walking"], "pick_up": ["work_harvest"], "put_down": ["work_harvest"],
+}
+## Los de Rigify que trabajan en las cuadrillas (los skaa; los nobles y el guardia, no).
+const RIGIFY_WORKERS := ["rigify/SkaaH1", "rigify/SkaaH1b", "rigify/SkaaH2", "rigify/SkaaH3", "rigify/SkaaH4",
+	"rigify/SkaaH5", "rigify/SkaaH7", "rigify/SkaaM4", "rigify/SkaaM5"]
 ## Agachado quieto de ActionForge (Crouch Idle Loop): aparte de AF_CLIPS para no rearmar ese archivo.
 const AF_CROUCH := "res://assets/actionforge/AFCrouch.glb"
 ## Los que no pelean: alto (m), ritmo (1 = normal; los viejos y pesados más lentos, los chicos más rápidos; 0 = no camina) y clips.
@@ -301,6 +317,7 @@ const CIVILIANS := {
 	"Cett": {"height": 1.7, "pace": 0.0, "idle": "Chair_Sit_Idle_F"},  # en el libro no camina: está sentado
 	"NinoSkaa": {"height": 1.3, "pace": 1.3, "idle": "Idle_02"},
 	"NinaSkaa": {"height": 1.2, "pace": 1.35, "idle": "Idle_02"},
+	"Obligador": {"height": 1.9, "pace": 0.8, "idle": "Idle_11"},  # G11: Yomen, que habla (el que pelea es Champion)
 	# G25: gente de la calle, ya riggeada en Meshy (assets/meshy/gente, tools/blender/meshy_to_glb.py).
 	"gente/Noble1": {"height": 1.8, "pace": 0.85, "idle": "Idle_12"},
 	"gente/Noble2": {"height": 1.75, "pace": 0.85, "idle": "Idle_11"},
@@ -317,17 +334,34 @@ const CIVILIANS := {
 	"gente/SkaaNino2": {"height": 1.3, "pace": 1.3, "idle": "Idle_02"},
 	"gente/SkaaVieja": {"height": 1.55, "pace": 0.6, "idle": "Idle_02"},
 	"gente/SkaaViejo": {"height": 1.75, "pace": 0.6, "idle": "Idle_11"},
+	# Los que llegaron sin rig, riggeados con Rigify (tools/blender/rigify_character.py): todos sus clips de la biblioteca.
+	"rigify/SkaaH1": {"height": 1.74, "pace": 0.9, "idle": "Idle_11"},
+	"rigify/SkaaH1b": {"height": 1.72, "pace": 0.9, "idle": "Idle_11"},
+	"rigify/SkaaH2": {"height": 1.73, "pace": 0.95, "idle": "Idle_02"},
+	"rigify/SkaaH3": {"height": 1.72, "pace": 0.9, "idle": "Idle_11"},
+	"rigify/SkaaH4": {"height": 1.7, "pace": 0.85, "idle": "Idle_11"},  # el mercader
+	"rigify/SkaaH5": {"height": 1.78, "pace": 1.0, "idle": "Alert"},
+	"rigify/SkaaH7": {"height": 1.72, "pace": 0.9, "idle": "Idle_02"},
+	"rigify/SkaaM4": {"height": 1.66, "pace": 0.95, "idle": "Idle_02"},
+	"rigify/SkaaM5": {"height": 1.62, "pace": 0.9, "idle": "Idle_02"},
+	"rigify/NobleH3": {"height": 1.8, "pace": 0.85, "idle": "Idle_12"},
+	"rigify/NobleH4": {"height": 1.75, "pace": 0.85, "idle": "Idle_11"},
+	"rigify/NobleH5": {"height": 1.8, "pace": 0.9, "idle": "Idle_12"},
+	"rigify/GuardiaImp": {"height": 1.85, "pace": 1.0, "idle": "Combat_Stance"},
 }
 
 
 ## Mismo esqueleto de Mixamo en origen y destino: el clip se copia tal cual, con los dedos.
-static func _mixamo_same() -> Array:
+## aim_fingers: los dedos por dirección y no por giro local, para esqueletos con los mismos nombres pero otra
+## orientación de reposo (los de Rigify, tools/blender/rigify_character.py).
+static func _mixamo_same(aim_fingers := false) -> Array:
 	var map: Array = BoneTools.MIXAMO_TO_UE.map(func(m: Array) -> Array: return [m[1], m[1], m[2], m[3]])
 	for side in ["Left", "Right"]:
 		for finger in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
 			for joint in 3:
 				var bone := "%sHand%s%d" % [side, finger, joint + 1]
-				map.append([bone, bone, "", "local"])
+				var tip := "%sHand%s%d" % [side, finger, joint + 2]
+				map.append([bone, bone, tip, "aim"] if aim_fingers else [bone, bone, "", "local"])
 	return map
 
 
@@ -349,12 +383,20 @@ static func _pack_rig(model: String, height: float, states: Dictionary) -> Model
 static func meshy_rig(model: String) -> ModelRig:
 	var spec: Dictionary = CIVILIANS[model]
 	var walk: String = spec.get("walk", "Walking")
-	return _pack_rig(model, spec["height"], {"idle": [spec["idle"]], "idle_armed": [spec["idle"]], "walk": [walk], "run": ["Running"],
+	var rig := _pack_rig(model, spec["height"], {"idle": [spec["idle"]], "idle_armed": [spec["idle"]], "walk": [walk], "run": ["Running"],
 			"sprint": ["Running"], "flee": ["Running"], "down": [spec.get("down", "Dead")]})
+	if model.begins_with("rigify/"):  # riggeados con Rigify: nombres de Mixamo, otra orientación de los dedos
+		rig.retarget_map = _mixamo_same(true)
+		rig.extra_donors = [[AF_WORK, _mixamo_same(true)]]  # los trabajos de las cuadrillas
+	return rig
 
 
-static func champion_rig(kit: String) -> ModelRig:
+static func champion_rig(kit: String, body := "") -> ModelRig:
 	var spec: Dictionary = Champion.KITS[kit]
+	if body != "":  # mismo kit en otro cuerpo (Champion.body)
+		spec = spec.duplicate()
+		spec["model"] = body
+		spec["height"] = CIVILIANS.get(body, {}).get("height", spec["height"])
 	var states: Dictionary = spec["states"].duplicate()
 	for clip: String in Champion.clips_of(kit):
 		states[clip] = [clip]
@@ -362,9 +404,11 @@ static func champion_rig(kit: String) -> ModelRig:
 		states.merge(HeroClips.FISTS)
 		for blow: Dictionary in Champion.FIST_BLOWS:
 			states[blow["anim"]] = [blow["anim"]]
-	var rig := _pack_rig(kit, spec["height"], states)
+	var rig := _pack_rig(spec.get("model", kit), spec["height"], states)
 	if spec.get("lord", false):
 		rig.extra_donors = [[AF_CLIPS, _mixamo_same()]]  # poderes con clips de ActionForge (ver LordPowers)
+	if spec.has("donor"):  # clips de otro paquete de Meshy (mismo esqueleto)
+		rig.extra_donors.append([MESHY % spec["donor"], _mixamo_same()])
 	rig.ignore_light_hits = true
 	rig.held_weapons = spec["weapons"]
 	rig.state_cuts = HeroClips.HIT_CUTS.merged(spec.get("cuts", {}))
@@ -386,7 +430,8 @@ static func npc_rig(role: String, look: Dictionary) -> HumanoidRig:
 	if role == "noble":
 		return meshy_rig("GordoNoble")
 	if role.begins_with("champion:"):
-		return champion_rig(role.trim_prefix("champion:"))
+		var parts := role.trim_prefix("champion:").split("@")
+		return champion_rig(parts[0], parts[1] if parts.size() > 1 else "")
 	if role.begins_with("skaa"):
 		return skaa_rig(role.trim_prefix("skaa").trim_prefix(":"))
 	if role.begins_with("koloss"):

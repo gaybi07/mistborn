@@ -1,5 +1,12 @@
 # Pruebas de animación
 
+**Sala de animaciones** (Ctrl+F9, o Esc → Ir a → Animaciones): cada clip resuelto de cada personaje en bucle, como lo
+juega el juego. En los golpes y los poderes hay un muñeco enfrente que recibe el impacto en el momento del daño, a la
+distancia a la que llegó el golpe en la vuelta anterior. Teclas en pantalla. Hoy muestra solo a Vin
+(`ONLY_VIN` en `scripts/training/anim_room.gd`). En los héroes, lo que en el juego va con el cuerpo moviéndose (saltos,
+caídas, rodadas, esquives, dash y ataque en el aire, vuelo con acero, colgarse y subir, resbalar, nadar) sale como
+movimiento con su física, no como clip suelto; los estados que el juego nunca les pone se esconden (`HERO_HIDE`).
+
 Todas usan a Vin (`Art.player_model = "vin"`) y no guardan nada en la configuración del jugador. Se corren con la
 consola de Godot desde la carpeta del proyecto; después, `git checkout -- project.godot` (Godot lo toca al abrir).
 
@@ -15,6 +22,7 @@ $G --path . -s tools/anim_check/<prueba>.gd -- <argumentos>
 | `trans_film.gd` | Transiciones: agacharse, guardia, caminar/correr/frenar, bloqueo, golpe, saltos, caídas, rodadas. | `<carpeta> [escenario,...]` |
 | `feet_check.gd` | Con piso real: si los pies flotan o se hunden, cuánto patina el pie apoyado y si el cuerpo apoya al rodar. | `[caso,...]` |
 | `strike_check.gd` | Dónde están el puño, la hoja o el pie en el cuadro del impacto de cada golpe del combo. | — |
+| `poderes_check.gd` | Cada poder de Vin en la sala de animaciones (alomancia y feruquimia): velocidad de los huesos por cuadro y señales de dislocación (codo, mano dentro del torso o detrás de la espalda). Resumen con `python tools/anim_check/poderes_resumen.py <log>`. Con `--headless --fixed-fps 30`. | `["Poder: x,Feruquimia:"]` |
 | `clip_measure.gd` | Largo de cada clip, cuándo se mueve y el pico de velocidad de la mano (el golpe), para cortar y sincronizar. | `clip1,clip2,... [kit]` |
 | `lord_check.gd` | El Lord Legislador tira cada poder contra Vin: vida que saca quieta o esquivando (`- all 7 esquivar`), fotos de arriba y saltos de pose con LORD_LOG=1. | `<carpeta|-> [poder,...|all] [dist] [esquivar]` |
 | `champion_check.gd` | Los koloss, el inquisidor y el obligador tiran cada poder contra Vin: cuánto aviso hubo y la vida que sacan, quieta o esquivando. | `[kit,...|all] [esquivar]` |
@@ -27,6 +35,7 @@ $G --path . -s tools/anim_check/<prueba>.gd -- <argumentos>
 | `aim_pitch_check.tscn` | En la sala de poderes con Vin: el humo de la lanza y de la ráfaga va del pecho a la línea de la mira (arriba y abajo), el de la embestida sale de los pies hacia la cámara y los aros (golpe al piso, tirón, campo) rodean los pies. Se corre como escena (`Godot --path . res://tools/anim_check/aim_pitch_check.tscn -- ...`), no con `-s`. | `<carpeta> [nivel de acero]` |
 | `arm_measure.gd` | Brazos y torso de Vin cuadro a cuadro en un clip: codo, hacia dónde apunta, altura y mano respecto del pecho. | `clip[@res://donante.glb] [pasos]` |
 | `skill_arm.gd` | Lo mismo, mientras hace un poder en el juego (capa de arriba sobre la guardia), con el momento en que suelta. | `<poder>` |
+| `anim_room_check.gd` | Recorre la sala de animaciones (`scenes/anim_room.tscn`, Ctrl+F9 en el juego) con cada personaje y cada animación para que salten los errores, y saca cuadros de Vin en los combos, saltos, caídas y poderes. Con ventana. | `<carpeta> [s por animación]` |
 | `hit_check.gd` | El jugador de verdad pega con cada arma y golpe del combo a civiles quietos alrededor (adelante a 0,8–2,2 m, en diagonal, al costado, atrás): a quién le saca vida. | — |
 
 Para leer los resultados (Python, `pip install pillow`):

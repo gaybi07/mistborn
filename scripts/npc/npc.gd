@@ -571,7 +571,33 @@ func random_point_near_home() -> Vector3:
 	return Vector3(clampf(p.x, -33, 33), 0, clampf(p.z, -33, 33))
 
 
+## Lejos de la cámara la física (pensar, caminar, chocar) va de a varios cuadros, con el tiempo juntado: a 30 FPS con
+## 33 personas la física de la gente se llevaba ~7 ms por cuadro. Medido con tools/world/npc_cost_check.gd.
+const PHYSICS_NEAR := 30.0
+const PHYSICS_FAR := 70.0
+var _phys_skip := 0
+var _phys_dt := 0.0
+
+
+## Cada cuántos cuadros de física le toca a este (1 = todos): cerca, o si lo empujaron, vuela o está caído, siempre.
+func _physics_every() -> int:
+	if _knockback > 0.0 or _flying > 0.0 or down:
+		return 1
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return 1
+	var d := cam.global_position.distance_squared_to(global_position)
+	return 1 if d < PHYSICS_NEAR * PHYSICS_NEAR else (3 if d < PHYSICS_FAR * PHYSICS_FAR else 6)
+
+
 func _physics_process(delta: float) -> void:
+	_phys_skip += 1
+	if _phys_skip < _physics_every():
+		_phys_dt += delta
+		return
+	_phys_skip = 0
+	delta += _phys_dt
+	_phys_dt = 0.0
 	_world_time += delta
 	_rearm_check()
 	if down and _world_time >= _down_until:
@@ -602,7 +628,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, _desired.x * _speed_scale(), accel * delta)
 		velocity.z = move_toward(velocity.z, _desired.z * _speed_scale(), accel * delta)
 	velocity.y -= _gravity * delta
-	move_and_slide()
+	# Quieto en el piso (vendedores, guardias, los que miran): no hace falta recalcular choques.
+	var still := is_on_floor() and _desired == Vector3.ZERO and Vector2(velocity.x, velocity.z).length_squared() < 0.0025 and _knockback <= 0.0 and _flying <= 0.0
+	if still:
+		velocity = Vector3.ZERO
+	else:
+		# move_and_slide avanza un cuadro de física: si se juntaron varios, que avance todo lo que le tocaba.
+		var steps := delta / get_physics_process_delta_time()
+		velocity *= steps
+		move_and_slide()
+		velocity /= steps
 	_footsteps(delta)
 	_update_facing(delta)
 

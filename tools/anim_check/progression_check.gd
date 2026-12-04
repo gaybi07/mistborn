@@ -162,7 +162,8 @@ func _check_feruchemy() -> void:
 	_expect(Progression.raise_skill(&"test_iron_mind"), "un punto en feruquimia de hierro")
 	_expect(Progression.metal_level(&"iron") == iron + 1, "la feruquimia sube el nivel del hierro")
 	_expect(Progression.points_free() == free - 1, "y gasta de los mismos puntos libres")
-	_expect(SkillTree.skills_of(&"iron", &"allomancy").size() == 6 and SkillTree.skills_of(&"iron", &"feruchemy").size() == 1, "skills_of filtra por árbol")
+	var real_feru := FeruTree.skills().filter(func(s: Dictionary) -> bool: return s["metal"] == &"iron").size()  # los de verdad (FeruTree) y el de prueba
+	_expect(SkillTree.skills_of(&"iron", &"allomancy").size() == 6 and SkillTree.skills_of(&"iron", &"feruchemy").size() == real_feru + 1, "skills_of filtra por árbol")
 	Progression.save()
 	Progression.reset()
 	Progression._loaded = false

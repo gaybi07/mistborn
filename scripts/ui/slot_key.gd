@@ -56,5 +56,5 @@ func _draw() -> void:
 	draw_string(font, Vector2(8.0, 17.0), legend, HORIZONTAL_ALIGNMENT_LEFT, size.x - 12.0, 13, GOLD if rebinding or highlighted else Color(0.78, 0.8, 0.86))
 	if filled:
 		var metal: StringName = SkillTree.find(skill)["metal"]
-		var tint: Color = Allomancy.METALS[metal]["color"]
+		var tint: Color = SkillTree.metal_info(metal)["color"]
 		SkillIcon.draw(self, face.get_center() + Vector2(3.0, 5.0), 20.0, skill, tint)

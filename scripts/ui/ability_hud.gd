@@ -189,7 +189,7 @@ func _skill_box(font: Font, rect: Rect2, skill: StringName, key_text: String, sm
 	draw_rect(rect, Color(0.04, 0.045, 0.06, 0.96))
 	if skill != &"" and not SkillTree.find(skill).is_empty():
 		var metal: StringName = SkillTree.find(skill)["metal"]
-		var col: Color = Allomancy.METALS[metal]["color"]
+		var col: Color = SkillTree.metal_info(metal)["color"]
 		draw_rect(rect.grow(-3.0), col.darkened(0.8 if learned else 0.9))
 		if learned:
 			_skill_icon(rect.get_center(), minf(rect.size.x, rect.size.y) * 0.5, skill, col)
@@ -199,6 +199,11 @@ func _skill_box(font: Font, rect: Rect2, skill: StringName, key_text: String, sm
 		var cooldown := player.skill_cooldown(skill) if learned else 0.0
 		if cooldown > 0.0:
 			draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2(rect.size.x - 2.0, (rect.size.y - 2.0) * cooldown)), Color(0, 0, 0, 0.62))
+		# Feruquimia: la carga de la mente arriba (abajo está la tecla); sin carga para usarla, gris.
+		if learned and Feruchemy.handles(skill):
+			if not player.feru.can_use(skill):
+				draw_rect(rect.grow(-3.0), Color(0, 0, 0, 0.55))
+			draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2((rect.size.x - 6.0) * Feruchemy.charge_frac(metal), 3.0)), col.lightened(0.35))
 	draw_rect(rect, Color(HudKit.GOLD_LIGHT if active else HudKit.GOLD, 0.95 if active else 0.7), false, 2.0 if active else 1.4)
 	var tag_w := maxf(22.0, key_text.length() * 8.0 + 8.0) if not small else maxf(16.0, key_text.length() * 7.0 + 6.0)
 	var tag := Rect2(Vector2(rect.get_center().x - tag_w * 0.5, rect.end.y - 7.0), Vector2(tag_w, 15.0 if not small else 13.0))
@@ -231,7 +236,7 @@ func _draw_effects(font: Font) -> void:
 		var edge := Color(0.35, 0.85, 0.4) if buff else Color(0.9, 0.3, 0.25)
 		var metal: StringName = fx["metal"]
 		draw_rect(box, Color(0.04, 0.045, 0.06, 0.92))
-		var tint: Color = Allomancy.METALS[metal]["color"]
+		var tint: Color = SkillTree.metal_info(metal)["color"]
 		draw_rect(box.grow(-2.0), tint.darkened(0.78))
 		MetalGlyph.draw(self, metal, box.get_center() - Vector2(0, 2), EFFECT * 0.3, tint.lightened(0.3), 2.0)
 		var left: float = fx["left"]

@@ -23,6 +23,7 @@ const CAMP := 165.0  ## hasta dónde llega el campamento (sin árboles)
 const GATE_HALF := 0.1  ## mitad del hueco de la entrada, al este (hacia la ciudad), en radianes
 const KIT := 3.2  ## los modelos de Quaternius vienen chicos (como en Main)
 const ASH := Color(0.32, 0.31, 0.3)
+const CAMPO := "res://assets/luthadel/campo/%s.gltf"
 ## Espolones: [terraza (0 = la de arriba), ángulo, ancho en m]. Cortan la vuelta por esa terraza, nunca el camino de una
 ## rampa a la siguiente (ver _check_spurs).
 const SPURS := [[0, 2.6, 7.0], [0, 4.7, 6.0], [1, 0.4, 7.0], [1, 5.6, 6.0], [2, 5.2, 8.0]]
@@ -168,26 +169,37 @@ func _ready() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 4242
 	_palisade(batch)
-	for a: float in [0.35, -0.35, 1.6, -1.6, PI]:  # torres de guardia
-		batch.add(ModelKit.path("castle/WatchTowerWRoof"), _at(a, FENCE_OUT + 6.0), -a + PI / 2.0, KIT)
+	# G20: piezas propias (assets/luthadel/campo, tools/blender/make_luthadel_props.py) en vez de las de Quaternius.
+	for a: float in [0.35, -0.35, 1.6, -1.6, PI]:  # torres del capataz
+		batch.add(CAMPO % "TorreCapataz", _at(a, FENCE_OUT + 6.0), -a + PI / 2.0, 1.0)
 	for i in 6:  # barracas de los presos y la casa del capataz, del lado de la entrada
 		var a := -0.75 + i * 0.3
 		var model := "buildings/House_1" if i == 2 else ("buildings/Stable" if i % 2 == 0 else "buildings/Sawmill")
 		batch.add(ModelKit.path(model), _at(a, 38.0), -a - PI / 2.0, KIT)
-	# Montañas de ceniza: en las terrazas y afuera, junto a la empalizada.
-	var rocks := ["props/Rock_1", "props/Rock_2", "props/Rock_3"]
+	for a: float in [-0.55, 0.55]:  # jaulas de presos entre las barracas y el borde
+		batch.add(CAMPO % "JaulaPresos", _at(a, 26.0), -a - PI / 2.0, 1.0)
+	for a: float in [0.7, 2.3, 3.9, 5.3]:  # grúas en el borde, con el balde sobre el foso
+		var at := _at(a, 2.5)
+		batch.add(CAMPO % "Grua", at, _facing(Vector2(at.x, at.z), CENTER), 1.0)
+	# Montañas de ceniza: en las terrazas (chicas: son de 9 m) y afuera, junto a la empalizada.
 	for i in 26:
 		var wall := r.randi_range(1, WALLS - 1)
 		var ang := r.randf() * TAU
 		var p := on_bench(wall, ang) if i < 16 else CENTER + Vector2.from_angle(ang) * (rim_at(ang) + r.randf_range(20.0, 50.0))
 		if i >= 16 and absf(angle_difference(0.0, ang)) < 0.5:
 			continue  # frente a la entrada, no
-		batch.add(ModelKit.path(rocks[i % 3]), Vector3(p.x, 0, p.y), r.randf() * TAU, KIT * r.randf_range(2.0, 4.0), ASH)
-	# Carros, cajones, barriles y bolsas en las terrazas; fogatas para ver de noche.
-	var things := ["props/Cart", "props/Crate", "props/Barrel", "props/Bags", "props/Hay"]
+		batch.add(CAMPO % "MontanaCeniza", Vector3(p.x, 0, p.y), r.randf() * TAU, r.randf_range(0.45, 0.7) if i < 16 else r.randf_range(0.8, 1.5), ASH)
+	# Andamios contra las paredes, mirando al centro.
+	for i in 12:
+		var p := on_bench(i % WALLS, r.randf() * TAU)
+		p += (p - CENTER).normalized() * 3.0  # contra la pared que sube (la terraza tiene 9 m)
+		batch.add(CAMPO % "Andamio", Vector3(p.x, 0, p.y), _facing(p, CENTER), 1.0)
+	# Carretillas, grilletes, cajones, barriles y bolsas en las terrazas; fogatas para ver de noche.
+	var things := [CAMPO % "Carretilla", ModelKit.path("props/Crate"), ModelKit.path("props/Barrel"), ModelKit.path("props/Bags"), CAMPO % "Grilletes"]
 	for i in 30:
 		var p := on_bench(r.randi_range(0, WALLS - 1), r.randf() * TAU) + Vector2(r.randf_range(-2, 2), r.randf_range(-2, 2))
-		batch.add(ModelKit.path(things[i % things.size()]), Vector3(p.x, 0, p.y), r.randf() * TAU, KIT)
+		var path: String = things[i % things.size()]
+		batch.add(path, Vector3(p.x, 0, p.y), r.randf() * TAU, 1.0 if path.begins_with("res://assets/luthadel") else KIT)
 	for i in 10:
 		var out := _at(-0.4 + (i - 7) * 0.4, 26.0)
 		var p := on_bench(i % WALLS, i * 1.3) if i < 7 else Vector2(out.x, out.z)
@@ -203,19 +215,24 @@ func _ready() -> void:
 	batch.finalize()
 
 
-## Empalizada: cercas de madera siguiendo el borde, con la entrada hacia la ciudad.
+## Empalizada de troncos (G20) siguiendo el borde, con la entrada hacia la ciudad.
 func _palisade(batch: ModelBatcher) -> void:
-	var fence := ModelKit.path("props/Fence")
-	var s := KIT * 2.2  # la cerca de Quaternius es de jardín (1 m): al doble, empalizada de 2 m
-	var length := ModelKit.aabb(fence).size.x * s
+	var piece := CAMPO % "Empalizada"
+	var length := 4.0  # el tramo de make_luthadel_props.py
 	var a := GATE_HALF
 	while a < TAU - GATE_HALF:
 		var radius := rim_at(a) + FENCE_OUT
 		var step := length * 0.97 / radius  # que se pisen un poco: sin huecos
-		var p0 := _at(a, FENCE_OUT)  # cada cerca va de punto a punto del contorno, que no es un círculo
+		var p0 := _at(a, FENCE_OUT)  # cada tramo va de punto a punto del contorno, que no es un círculo
 		var p1 := _at(a + step, FENCE_OUT)
-		batch.add(fence, (p0 + p1) / 2.0, -Vector2(p1.x - p0.x, p1.z - p0.z).angle(), s)
+		batch.add(piece, (p0 + p1) / 2.0, -Vector2(p1.x - p0.x, p1.z - p0.z).angle(), 1.0)
 		a += step
+
+
+## Giro para que el frente de una pieza (+Z del juego) mire de `from` hacia `to`.
+static func _facing(from: Vector2, to: Vector2) -> float:
+	var d := to - from
+	return atan2(d.x, d.y)
 
 
 ## Punto a `out` metros afuera del borde, en ese ángulo.

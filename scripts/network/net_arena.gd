@@ -37,6 +37,9 @@ var _huds := {}
 var scores := {}
 var round_over := false
 var _tags := {}
+## G16 (Y4): personaje y traje de cada jugador ({"model", "suit"}). Si dos eligen el mismo personaje con el mismo
+## color, el servidor le cambia el color al que entra (Art.SUITS: la capa y la capucha lo muestran).
+var _looks := {}
 var _winner := 0
 ## Monedas de red: id -> Coin (reales y simuladas en el servidor; copias que solo se muestran en los clientes).
 var coins := {}
@@ -66,7 +69,7 @@ func join() -> void:
 	elif multiplayer.is_server():
 		_server_add(1)
 	else:
-		_hello.rpc_id(1)
+		_hello.rpc_id(1, Art.player_model, Art.suit)
 
 
 func _ready() -> void:
@@ -122,9 +125,9 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------- Servidor
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hello() -> void:
+func _hello(model: String, suit: String) -> void:
 	if multiplayer.is_server():
-		_server_add(multiplayer.get_remote_sender_id())
+		_server_add(multiplayer.get_remote_sender_id(), model, suit)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -133,9 +136,10 @@ func _bye() -> void:
 		_server_remove(multiplayer.get_remote_sender_id())
 
 
-func _server_add(id: int) -> void:
+func _server_add(id: int, model := Art.player_model, suit := Art.suit) -> void:
 	if _slots.has(id):
 		return
+	_looks[id] = unique_look(_looks.values(), model if Art.HEROES.has(model) else Art.player_model, suit)
 	var slot := -1
 	for i in SPAWNS.size():
 		if not _slots.values().has(i):
@@ -148,7 +152,7 @@ func _server_add(id: int) -> void:
 			notice.emit("El duelo está lleno")
 		return
 	_slots[id] = slot
-	_spawn_local(id, SPAWNS[slot])
+	_spawn_local(id, SPAWNS[slot], _looks[id])
 	print("[red] jugador entra al duelo: ", id, " (punto ", slot, ")")
 	if id != 1:
 		_scores_changed.rpc_id(id, scores, _winner)
@@ -156,13 +160,13 @@ func _server_add(id: int) -> void:
 			_coin_spawned.rpc_id(id, cid, (coins[cid] as Coin).global_position)
 		# El nuevo crea a todos los que ya están (y a sí mismo); los demás lo crean a él.
 		for other: int in _slots:
-			_spawn.rpc_id(id, other, SPAWNS[_slots[other]])
+			_spawn.rpc_id(id, other, SPAWNS[_slots[other]], _looks.get(other, {}))
 			if other != 1 and other != id:
-				_spawn.rpc_id(other, id, SPAWNS[slot])
+				_spawn.rpc_id(other, id, SPAWNS[slot], _looks[id])
 	else:
 		for other: int in _slots:
 			if other != 1:
-				_spawn.rpc_id(other, id, SPAWNS[slot])
+				_spawn.rpc_id(other, id, SPAWNS[slot], _looks[id])
 
 
 func _server_remove(id: int) -> void:
@@ -186,11 +190,22 @@ func _ack(spawned_id: int) -> void:
 		sync.set_visibility_for(multiplayer.get_remote_sender_id(), true)
 
 
+## El aspecto con que entra alguien: el que eligió, salvo que otro ya tenga ese personaje con ese color.
+static func unique_look(taken: Array, model: String, suit: String) -> Dictionary:
+	var used := taken.filter(func(l: Dictionary) -> bool: return l["model"] == model).map(func(l: Dictionary) -> String: return l["suit"])
+	if suit in used or not Art.SUITS.has(suit):
+		for s: String in Art.SUITS:
+			if not s in used:
+				suit = s
+				break
+	return {"model": model, "suit": suit}
+
+
 # ---------------------------------------------------------------- Clientes
 
 @rpc("authority", "call_remote", "reliable")
-func _spawn(id: int, pos: Vector3) -> void:
-	_spawn_local(id, pos)
+func _spawn(id: int, pos: Vector3, look: Dictionary) -> void:
+	_spawn_local(id, pos, look)
 	_ack.rpc_id(1, id)
 
 
@@ -213,12 +228,13 @@ func _reset() -> void:
 
 # ---------------------------------------------------------------- Ambos
 
-func _spawn_local(id: int, pos: Vector3) -> void:
+func _spawn_local(id: int, pos: Vector3, look: Dictionary) -> void:
 	if players.has(id):
 		return
 	_clear_ground_props()
 	var player := Player.new()
 	player.net_peer_id = id
+	player.net_look = look
 	player.name = "Player_%d" % id
 	player.position = pos
 	add_child(player)
@@ -259,6 +275,7 @@ func _clear() -> void:
 	for id: int in players.keys():
 		_despawn_local(id)
 	_slots.clear()
+	_looks.clear()
 	scores.clear()
 	round_over = false
 	_winner = 0

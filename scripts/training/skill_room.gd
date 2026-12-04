@@ -3,6 +3,8 @@ extends TrainingRoom
 ## escenario se arma para sus poderes (lo que hace falta para usarlos y verlos), aparecen los NPC que sirven y sus
 ## activas quedan puestas en las ranuras. Todos los poderes al máximo mientras estás acá; al salir, tus puntos y tus
 ## ranuras vuelven a como estaban (no se guarda nada).
+## También la feruquimia: cada metal con sus poderes en las ranuras y todas las mentes llenas (la carga de antes vuelve
+## al salir).
 ##   F10: abrir el menú.   Retroceso: rearmar la prueba (vuelven los NPC que cayeron).
 
 const SIZE := 80.0
@@ -32,7 +34,9 @@ var open_menu := true
 
 var _saved_skills := {}
 var _saved_slots: Array[StringName] = []
+var _saved_charge := {}
 var _metal: StringName = &""
+var _tree: StringName = &"allomancy"
 var _stage: Node3D
 var _menu: Control
 var _menu_layer: CanvasLayer
@@ -41,7 +45,8 @@ var _menu_layer: CanvasLayer
 func _ready() -> void:
 	_saved_skills = Progression.skill_levels.duplicate()
 	_saved_slots = Progression.slot_skills.duplicate()
-	for s: Dictionary in SkillTree.SKILLS:
+	_saved_charge = Progression.feru_charge.duplicate()
+	for s: Dictionary in SkillTree.all_skills():
 		Progression.skill_levels[s["id"]] = SkillTree.max_level(s["id"])
 	_build_base(Vector3(SIZE, 30, SIZE), Vector3(0, 1, 12))
 	add_child(Props.static_box(Vector3(SIZE, 2, SIZE), Vector3(0, -1, 0), WorldKit.materials()["ground"]))
@@ -56,6 +61,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Progression.skill_levels = _saved_skills
 	Progression.slot_skills = _saved_slots
+	Progression.feru_charge = _saved_charge
 
 
 # ---------------------------------------------------------------- Menú
@@ -93,8 +99,28 @@ func _build_menu() -> void:
 			_show_menu(false)
 			setup(metal))
 		grid.add_child(b)
+	var feru_title := Label.new()
+	feru_title.text = "Feruquimia (mentes llenas)"
+	feru_title.add_theme_font_size_override("font_size", 22)
+	feru_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(feru_title)
+	var feru_grid := GridContainer.new()
+	feru_grid.columns = 5
+	feru_grid.add_theme_constant_override("h_separation", 10)
+	feru_grid.add_theme_constant_override("v_separation", 10)
+	col.add_child(feru_grid)
+	for metal: StringName in FeruTree.METALS:
+		var b := Button.new()
+		b.text = String(SkillTree.metal_info(metal)["label"])
+		b.tooltip_text = "Guarda: " + String(FeruTree.ATTRIBUTE[metal]).to_lower()
+		b.custom_minimum_size = Vector2(130, 44)
+		b.add_theme_color_override("font_color", (SkillTree.metal_info(metal)["color"] as Color).lightened(0.35))
+		b.pressed.connect(func() -> void:
+			_show_menu(false)
+			setup(metal, &"feruchemy"))
+		feru_grid.add_child(b)
 	var hint := Label.new()
-	hint.text = "Todos los poderes al máximo; las activas del metal elegido quedan en las ranuras.\nF10: volver a este menú  ·  Retroceso: rearmar la prueba  ·  Esc: cerrar"
+	hint.text = "Todos los poderes al máximo; las activas del metal elegido quedan en las ranuras.\nFeruquimia: la Mente en la ranura 1 (un toque saca, doble toque saca fuerte, mantener guarda).\nF10: volver a este menú  ·  Retroceso: rearmar la prueba  ·  Esc: cerrar"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.modulate = Color(0.75, 0.78, 0.85)
 	col.add_child(hint)
@@ -114,7 +140,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_menu(not _menu.visible)
 		REARM_KEY:
 			if _metal != &"":
-				setup(_metal)
+				setup(_metal, _tree)
 		KEY_ESCAPE:
 			if not _menu.visible:
 				return
@@ -127,15 +153,16 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- Prueba de un metal
 
 ## Arma la prueba de `metal`: escenario, NPC y sus activas en las ranuras (lo de antes se borra).
-func setup(metal: StringName) -> void:
+func setup(metal: StringName, tree := &"allomancy") -> void:
 	_metal = metal
+	_tree = tree
 	for c in _stage.get_children():
 		c.queue_free()
 	for n in get_tree().get_nodes_in_group(&"npc"):
 		n.queue_free()
 	for c in get_tree().get_nodes_in_group(&"coin"):
 		c.queue_free()
-	var plan: Dictionary = SETUPS.get(metal, {})
+	var plan: Dictionary = SETUPS.get(metal, SETUPS[&"pewter"])  # el oro (solo feruquimia): koloss y guardias
 	for p: String in plan.get("props", []):
 		_add_props(p)
 	var spots := _spots()
@@ -145,19 +172,23 @@ func setup(metal: StringName) -> void:
 			var npc := _make_npc(entry[0], spots[k % spots.size()])
 			k += 1
 			_stage.add_child(npc)
-	_put_in_slots(metal)
+	_put_in_slots(metal, tree)
 	player.global_position = Vector3(0, 1, 12)
 	_refill()
-	_banner.text = "Probando %s  ·  F10: otro metal  ·  Retroceso: rearmar" % Allomancy.METALS[metal]["label"]
+	var what := String(SkillTree.metal_info(metal)["label"])
+	if tree == &"feruchemy":
+		Feruchemy.fill_all()
+		what = "feruquimia: %s (guarda %s)" % [what, String(FeruTree.ATTRIBUTE[metal]).to_lower()]
+	_banner.text = "Probando %s  ·  F10: otro metal  ·  Retroceso: rearmar" % what
 
 
 ## Las activas del metal en las ranuras 1, 2, 3… (Empuje y Tirón básicos siguen en Q y E). Solo en memoria.
-func _put_in_slots(metal: StringName) -> void:
+func _put_in_slots(metal: StringName, tree := &"allomancy") -> void:
 	for i in Progression.SLOT_COUNT:
 		if i != Progression.BASIC_PUSH_SLOT and i != Progression.BASIC_PULL_SLOT:
 			Progression.slot_skills[i] = &""
 	var free := 0
-	for s: Dictionary in SkillTree.skills_of(metal, &"allomancy"):
+	for s: Dictionary in SkillTree.skills_of(metal, tree):
 		if not SkillTree.is_assignable(s["id"]) or Progression.slot_of(s["id"]) >= 0:
 			continue
 		while free < Progression.SLOT_COUNT and (free == Progression.BASIC_PUSH_SLOT or free == Progression.BASIC_PULL_SLOT):

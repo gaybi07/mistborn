@@ -96,6 +96,9 @@ var vial_charges := 3
 static var _saved := {}
 ## Hay una ventana abierta (inventario): el ratón es para la interfaz, no para el juego.
 var ui_open := false
+## G16: en red, el personaje y el traje con que entró este jugador ({"model", "suit"}, ver NetArena.unique_look).
+## Vacío: los elegidos en este proceso (Art.player_model, Art.suit).
+var net_look := {}
 
 var allomancy: Allomancy
 var steel_iron: SteelIron
@@ -282,6 +285,8 @@ var atium_powers: AtiumPowers
 ## Del último golpe que esquivaste con el atium (Desarme del atium).
 var last_dodged: Node3D
 var metal_powers: Array[MetalPowers] = []
+## Feruquimia (guardar y sacar atributos en mentes de metal): ver Feruchemy.
+var feru: Feruchemy
 var _roll_time := 0.0
 var _roll_cd := 0.0
 var _roll_dir := Vector3.ZERO
@@ -384,6 +389,9 @@ func _ready() -> void:
 		mp.player = self
 		metal_powers.append(mp)
 		add_child(mp)
+	feru = Feruchemy.new()
+	feru.player = self
+	add_child(feru)
 	_guide = JumpGuide.new()
 	add_child(_guide)
 
@@ -391,7 +399,7 @@ func _ready() -> void:
 	stamina = max_stamina
 	spawn_point = global_position
 	_apply_equipment()
-	rig.set_suit(Art.suit)
+	rig.set_suit(net_look.get("suit", Art.suit))
 	Sfx.start()
 	if is_local_player():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -425,7 +433,10 @@ func _build_body() -> void:
 	visual.name = "Visual"
 	add_child(visual)
 	Art.load_suit()
+	var mine := Art.player_model  # el de otro jugador se arma con su personaje, sin tocar la elección de este proceso
+	Art.player_model = net_look.get("model", mine)
 	_add_rig()
+	Art.player_model = mine
 
 
 ## Ritmo del personaje elegido (ver Art.HEROES): Vin es más rápida, el terrisano más lento. También en los golpes.
@@ -434,7 +445,7 @@ var _body_col: CollisionShape3D
 
 
 func _pace() -> float:
-	return float(Art.HEROES.get(Art.player_model, {}).get("pace", 1.0))
+	return float(Art.HEROES.get(net_look.get("model", Art.player_model), {}).get("pace", 1.0))
 
 
 ## Otro personaje (ver Art.HEROES): cambia el cuerpo y se conserva lo demás.
@@ -451,7 +462,7 @@ func change_character(who: String) -> void:
 func _fit_body() -> void:
 	if _body_col == null:
 		return
-	var h: float = Art.HEROES.get(Art.player_model, {}).get("height", 1.8)
+	var h: float = Art.HEROES.get(net_look.get("model", Art.player_model), {}).get("height", 1.8)
 	var cap := _body_col.shape as CapsuleShape3D
 	cap.radius = 0.3 if h < 1.7 else 0.35
 	cap.height = clampf(h + 0.05, 1.5, 1.8)
@@ -609,7 +620,7 @@ var _practice_window_xp := 0
 func grant_xp(amount: int) -> void:
 	if net_peer_id != 0 or not is_local_player():
 		return
-	var gained := Progression.add_xp(amount)
+	var gained := Progression.add_xp(roundi(amount * feru.xp_mult()))
 	if gained > 0:
 		notice.emit("Nivel %d  ·  +%d punto%s de alomancia" % [Progression.level, gained, "" if gained == 1 else "s"])
 
@@ -1286,6 +1297,10 @@ const AIM_GROUND_SMOKE := 0.35
 
 
 func _skill_press(skill: StringName) -> void:
+	if Feruchemy.handles(skill):
+		feru.press(skill)
+		return
+	feru.after_press(skill)  # Plan rápido (cinc)
 	if AIMED.has(skill) and not _aim_firing and skill_unlocked(skill):
 		if _aim_skill == &"":
 			_start_aim(skill)
@@ -1337,6 +1352,9 @@ func _skill_press(skill: StringName) -> void:
 
 
 func _skill_release(skill: StringName) -> void:
+	if Feruchemy.handles(skill):
+		feru.release(skill)
+		return
 	if skill == _aim_skill:
 		_end_aim()
 		_aim_firing = true
@@ -1660,6 +1678,8 @@ func _physics_process(delta: float) -> void:
 	if _pewter_drag > 0.0:
 		speed_mult = 0.6
 		jump_mult = 0.7
+	speed_mult *= feru.speed_mult()
+	jump_mult *= feru.jump_mult()
 	_update_stamina(rd)
 	if _exhausted:
 		speed_mult *= EXHAUSTED_SPEED
@@ -1694,7 +1714,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = move_toward(velocity.y, (float_y - global_position.y) * 3.0, 15.0 * rd)
 	elif not is_on_floor():
 		# Durante el dash planeas un poco (cae más despacio).
-		velocity.y -= _gravity * rd * (0.35 if _dash_time > 0.0 else 1.0)
+		velocity.y -= _gravity * rd * (0.35 if _dash_time > 0.0 else 1.0) * feru.gravity_mult()
 	var jumped := false
 	if _just(&"jump") and not dead and not ui_open:
 		var now := Time.get_ticks_msec()
@@ -2062,7 +2082,7 @@ func impact_damage_for(impact_speed: float) -> float:
 
 
 func _check_impact(impact_speed: float) -> void:
-	var damage := impact_damage_for(impact_speed)
+	var damage := impact_damage_for(impact_speed) * feru.fall_damage_mult()
 	if dead or damage <= 0.0:
 		return
 	if _roll_buffer > 0.0 and is_on_floor():
@@ -2276,7 +2296,7 @@ func take_hit(impulse: Vector3, damage: float, attacker: Node3D = null, ranged :
 	# Con atium, el atacante ve el hueco: ni armadura ni peltre frenan el golpe.
 	var unblockable := attacker != null and Metals.atium_edge(attacker, self)
 	if attacker and not ranged and not unblockable and _facing(attacker):
-		if Time.get_ticks_msec() - _block_pressed_ms <= PARRY_WINDOW_MS:
+		if Time.get_ticks_msec() - _block_pressed_ms <= PARRY_WINDOW_MS * feru.parry_mult():
 			_parry(attacker)
 			return
 		if blocking:
@@ -2302,6 +2322,8 @@ func take_hit(impulse: Vector3, damage: float, attacker: Node3D = null, ranged :
 	impulse /= 1.0 + 0.5 * pewter
 	if is_clear_minded():
 		impulse *= 0.3  # Mente despejada: casi no te empujan
+	impulse *= feru.knock_taken_mult()
+	damage *= feru.damage_taken_mult(attacker, ranged)
 	velocity += impulse + Vector3.UP * impulse.length() * 0.2
 	_shoved = 0.1 if is_clear_minded() else 0.35
 	mark_combat()
@@ -2433,10 +2455,10 @@ func take_damage(amount: float, impact_speed := 0.0) -> void:
 	Sfx.play("hurt", global_position + Vector3(0, 1.2, 0))
 	_since_damage = 0.0
 	add_trauma(clampf(amount / 40.0, 0.3, 0.8))
-	rig.stagger = 0.2 if is_clear_minded() else 1.0
+	rig.stagger = (0.2 if is_clear_minded() else 1.0) * feru.stagger_mult()
 	rig.flash()
 	damaged.emit(amount, impact_speed)
-	if health <= 0.0:
+	if health <= 0.0 and not feru.second_life():
 		_die()
 
 
@@ -2577,6 +2599,8 @@ func _resolve_hit(stats: Dictionary, pewter: float, damage_mult: float, knockbac
 		damage *= 1.15
 	damage *= _fury_mult()
 	var knockback: float = stats["knockback"] * knockback_mult * (1.0 + 1.0 * pewter)
+	damage *= feru.damage_mult()  # feruquimia: peltre, Coloso, Golpe de yunque
+	knockback *= feru.knock_mult()
 	# Pega donde está de verdad el puño, el pie o la hoja en este cuadro (no en un cono delante del cuerpo).
 	# Los giros (arco de media vuelta o más) pegan alrededor, como antes.
 	var from := chest_position()
@@ -2600,6 +2624,7 @@ func _resolve_hit(stats: Dictionary, pewter: float, damage_mult: float, knockbac
 		var behind := (-npc.global_basis.z).dot(-to.normalized()) < -0.4
 		var crit := randf() < Metals.crit_chance(self, npc) or npc.is_stunned() or behind
 		npc.take_hit(to.normalized() * knockback * (1.5 if crit else 1.0), damage * (Metals.CRIT_MULT if crit else 1.0), self)
+		feru.on_melee_hit(npc)
 		if crit:
 			npc.stun(0.0, global_position)  # el crítico lo saca del aturdimiento y lo tira para atrás
 			Fx.popup(get_tree().current_scene, npc.global_position + Vector3(0, npc.head_y() + 0.5, 0), "¡Crítico!", Color(1.0, 0.85, 0.35), 1.5)
@@ -2905,11 +2930,15 @@ func active_effects() -> Array[Dictionary]:
 		out.append({"id": &"atium_contested", "name": "Atium anulado", "buff": false, "left": -1.0, "total": 0.0, "metal": &"atium"})
 	if is_exhausted():
 		out.append({"id": &"exhausted", "name": "Sin aliento", "buff": false, "left": -1.0, "total": 0.0, "metal": &"pewter"})
+	for fx: Dictionary in feru.effects():
+		out.append(fx)  # feruquimia: lo que guardás o sacás
 	return out
 
 
 ## Fracción (0 a 1) que le falta a una habilidad para recargarse, para el HUD.
 func skill_cooldown(skill: StringName) -> float:
+	if Feruchemy.handles(skill):
+		return feru.cooldown(skill)
 	var now := Time.get_ticks_msec()
 	match skill:
 		&"steel_combat_coin":
@@ -2946,6 +2975,8 @@ func skill_cooldown(skill: StringName) -> float:
 
 ## Si la habilidad está haciendo algo ahora (agarre sostenido, escudo o campo en marcha), para el HUD.
 func skill_active(skill: StringName) -> bool:
+	if Feruchemy.handles(skill):
+		return feru.active(skill)
 	match skill:
 		&"steel_light_push":
 			return steel_iron.push_grip.active

@@ -16,6 +16,12 @@ const HOUSES := 300
 const KIT := 3.2
 const STONE := Color(0.46, 0.44, 0.43)
 const NOBLE := Color(0.9, 0.84, 0.8)
+const CAMPO := "res://assets/luthadel/campo/%s.gltf"  ## G23: piezas propias (tools/blender/make_luthadel_props.py)
+const MURALLA := "res://assets/luthadel/muralla/%s.gltf"  ## la de Luthadel (G29), más chica
+const TRAMOS := ["TramoBajo", "TramoViejo", "TramoRemendado", "TramoRoto", "TramoContrafuerte"]
+const WALL_S := 0.5  ## los tramos de Luthadel miden 12 m
+## Qué animal va en cada corral (pens()), y cuántos.
+const HERDS := [["Cow", 5], ["Sheep", 7], ["Pig", 5], ["Horse", 4]]
 ## El camino sur y su desvío al bosque, como los traza Exterior (semilla 4242).
 const ROAD := [Vector2(-9.79, 613.34), Vector2(-4.27, 793.88), Vector2(-21.12, 973.24)]
 const ROAD_IN := Vector2(-30.71, 431.99)  ## donde arranca, en la Puerta Sur
@@ -140,6 +146,27 @@ func _ready() -> void:
 		_line_of_houses(s[0], s[1], list, false)
 	_farms()
 	_batch.finalize()
+	_herds()
+
+
+## Animales en los corrales (G23) y un par de perros en la plaza.
+func _herds() -> void:
+	var list := pens()
+	for i in list.size():
+		var herd: Array = HERDS[i % HERDS.size()]
+		for k in herd[1]:
+			var a := FarmAnimal.new()
+			a.kind = herd[0]
+			a.center = list[i][0]
+			a.half = list[i][1]
+			a.yaw0 = list[i][2]
+			add_child(a)
+	for k in 2:
+		var dog := FarmAnimal.new()
+		dog.kind = "Pug"
+		dog.center = PLAZA
+		dog.half = Vector2(PLAZA_R, PLAZA_R) * 0.6
+		add_child(dog)
 
 
 func _line_of_houses(a: Vector2, b: Vector2, list: Array, inside: bool) -> void:
@@ -212,14 +239,12 @@ func _house(p: Vector2, street: Vector2) -> void:
 
 ## Muralla de piedra con torres; donde pasa un camino, una entrada flanqueada por dos torres.
 func _wall() -> void:
-	var wall := ModelKit.path("castle/Wall")
-	var gate := ModelKit.path("castle/WallEntrance")
-	var tower := ModelKit.path("castle/Tower")
-	var s := 4.5
-	var length := ModelKit.aabb(wall).size.x * s
+	var length := 12.0 * WALL_S
 	var roads := [[ROAD_IN, ROAD[0]], [ROAD[0], ROAD[1]], [ROAD[1], ROAD[2]], [BRANCH[0], BRANCH[1]]]
 	var a := 0.0
 	var k := 0
+	var gate: Array = []  # tramos seguidos sobre un camino: ahí va el portón, en el medio
+	var gate_yaw := 0.0
 	while a < TAU:
 		var r0 := wall_r(a)
 		var step := length * 0.98 / r0
@@ -227,15 +252,30 @@ func _wall() -> void:
 		var p1 := _polar(a + step, wall_r(a + step))
 		var mid := (p0 + p1) / 2.0
 		var yaw := -(p1 - p0).angle()
-		var at_road := dist_to_streets(mid, roads) < length * 0.6
-		_batch.add(gate if at_road else wall, Vector3(mid.x, 0, mid.y), yaw, s, STONE)
-		if at_road:
-			for q in [p0, p1]:
-				_batch.add(tower, Vector3(q.x, 0, q.y), yaw, 3.5, STONE)
-		elif k % 7 == 0:
-			_batch.add(tower, Vector3(p0.x, 0, p0.y), yaw, 3.5, STONE)
+		if Vector2(sin(yaw), cos(yaw)).dot(mid - CENTER) < 0.0:
+			yaw += PI  # el frente de la pieza, hacia afuera
+		if dist_to_streets(mid, roads) < length * 1.4:
+			gate.append(mid)
+			gate_yaw = yaw
+		else:
+			if not gate.is_empty():
+				_gate(gate, gate_yaw)
+				gate = []
+			_batch.add(MURALLA % TRAMOS[(k * 7 + int(a * 13.0)) % TRAMOS.size()], Vector3(mid.x, 0, mid.y), yaw, WALL_S, STONE)
+			if k % 6 == 0:
+				_batch.add(MURALLA % ("TorreRedonda" if k % 12 == 0 else "TorreCuadrada"), Vector3(p0.x, 0, p0.y), yaw, WALL_S, STONE)
 		a += step
 		k += 1
+	if not gate.is_empty():
+		_gate(gate, gate_yaw)
+
+
+func _gate(mids: Array, yaw: float) -> void:
+	var c := Vector2.ZERO
+	for m: Vector2 in mids:
+		c += m
+	c /= mids.size()
+	_batch.add(MURALLA % "Porton", Vector3(c.x, 0, c.y), yaw, WALL_S, STONE)
 
 
 ## La mansión del noble: muralla baja, torreones en las esquinas, puerta hacia el camino, casa señorial, torre del
@@ -243,24 +283,29 @@ func _wall() -> void:
 func _manor() -> void:
 	var c := MANOR
 	var h := MANOR_SIZE / 2.0
-	var wall := ModelKit.path("castle/Wall")
-	var s := 3.5
-	var piece := ModelKit.aabb(wall).size.x * s
+	var wall := MURALLA % "TramoBajo"
+	var s := 0.35
+	var piece := 12.0 * s
 	for side: float in [-1.0, 1.0]:
 		var count := ceili(MANOR_SIZE.y / piece)
 		for i in count:
 			var z := -h.y + (i + 0.5) * MANOR_SIZE.y / count
 			var is_gate: bool = side < 0.0 and absf(z) < piece * 0.6  # la puerta, hacia el oeste (el camino)
-			_batch.add(ModelKit.path("castle/WallEntrance") if is_gate else wall, Vector3(c.x + side * h.x, 0, c.y + z), PI / 2.0, s, NOBLE)
+			if is_gate:
+				if i == count / 2:
+					_batch.add(MURALLA % "Porton", Vector3(c.x + side * h.x, 0, c.y), PI / 2.0, s, NOBLE)
+				continue
+			_batch.add(wall, Vector3(c.x + side * h.x, 0, c.y + z), PI / 2.0 if side > 0.0 else -PI / 2.0, s, NOBLE)
 		count = ceili(MANOR_SIZE.x / piece)
 		for i in count:
 			var x := -h.x + (i + 0.5) * MANOR_SIZE.x / count
-			_batch.add(wall, Vector3(c.x + x, 0, c.y + side * h.y), 0.0, s, NOBLE)
+			_batch.add(wall, Vector3(c.x + x, 0, c.y + side * h.y), 0.0 if side > 0.0 else PI, s, NOBLE)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
-			_batch.add(ModelKit.path("castle/SmallSquareTower"), Vector3(c.x + sx * h.x, 0, c.y + sz * h.y), 0.0, 5.0, NOBLE)
-	_batch.add(ModelKit.path("buildings/Inn"), Vector3(c.x + 8, 0, c.y), -PI / 2.0, 4.6, NOBLE)
-	_batch.add(ModelKit.path("castle/LargeTower"), Vector3(c.x + 18, 0, c.y - 14), 0.0, 5.0, NOBLE)
+			_batch.add(MURALLA % "TorreRedonda", Vector3(c.x + sx * h.x, 0, c.y + sz * h.y), 0.0, s, NOBLE)
+	# G23: la casa señorial y la torre góticas de Luthadel (G27), mirando a la puerta (oeste).
+	_batch.add("res://assets/luthadel/CasaGotica.gltf", Vector3(c.x + 8, 0, c.y), -PI / 2.0, 0.9)
+	_batch.add("res://assets/luthadel/TorreGotica.gltf", Vector3(c.x + 18, 0, c.y - 14), -PI / 2.0, 0.9)
 	_batch.add(ModelKit.path("props/Gazebo"), Vector3(c.x - 12, 0, c.y + 12), 0.0, 3.0, NOBLE)
 	for i in 4:
 		_batch.add(ModelKit.path("props/Bench_2"), Vector3(c.x - 16 + i * 3.0, 0, c.y - 14), 0.0, KIT)
@@ -295,16 +340,31 @@ func _farms() -> void:
 			var q: Vector2 = f[0] + Vector2(f[1].x + 10.0 + (k / 2) * 10.0, (k % 2 * 2 - 1) * 7.0).rotated(f[2])
 			if _houses.size() < HOUSES and _house_ok(q, streets(), false):
 				_house(q, f[0])
-		for i in 8:
-			var q: Vector2 = f[0] + Vector2(_r.randf_range(-f[1].x, f[1].x), _r.randf_range(-f[1].y, f[1].y)).rotated(f[2]) * 0.75
-			_batch.add(ModelKit.path("props/Hay" if i % 4 != 3 else "props/Bags"), Vector3(q.x, 0, q.y), _r.randf() * TAU, KIT)
+		# G23: surcos de ceniza en parcelas de 8 x 6, un espantapájaros, un secadero y algo de heno.
+		var nx := maxi(1, floori(f[1].x * 2.0 / 8.0))
+		var ny := maxi(1, floori(f[1].y * 2.0 / 6.0))
+		for ix in nx:
+			for iy in ny:
+				var l := Vector2(-f[1].x + 8.0 * (ix + 0.5) * (f[1].x * 2.0 / 8.0) / nx, -f[1].y + 6.0 * (iy + 0.5) * (f[1].y * 2.0 / 6.0) / ny)
+				var q: Vector2 = f[0] + l.rotated(f[2])
+				_batch.add(CAMPO % "CultivoCeniza", Vector3(q.x, 0, q.y), -f[2], 1.0, Color.WHITE, false)
+		var sc: Vector2 = f[0] + Vector2(_r.randf_range(-0.4, 0.4) * f[1].x, _r.randf_range(-0.4, 0.4) * f[1].y).rotated(f[2])
+		_batch.add(CAMPO % "Espantapajaros", Vector3(sc.x, 0, sc.y), _r.randf() * TAU, 1.0)
+		var dry: Vector2 = f[0] + Vector2(f[1].x + 3.0, -f[1].y * 0.5).rotated(f[2])
+		_batch.add(CAMPO % "Secadero", Vector3(dry.x, 0, dry.y), -f[2], 1.0)
+		for i in 3:
+			var q: Vector2 = f[0] + Vector2(f[1].x + 3.0, f[1].y * (0.1 + i * 0.3)).rotated(f[2])
+			_batch.add(ModelKit.path("props/Hay" if i != 2 else "props/Bags"), Vector3(q.x, 0, q.y), _r.randf() * TAU, KIT)
 	for p: Array in pens():
 		_fenced(p[0], p[1], p[2], true)
 		var back: Vector2 = p[0] + Vector2.from_angle(p[2]) * (p[1].x + 9.0)
 		_batch.add(ModelKit.path("buildings/Stable"), Vector3(back.x, 0, back.y), -p[2] + PI / 2.0, KIT)
 		for i in 3:
 			var q: Vector2 = p[0] + Vector2(_r.randf_range(-0.6, 0.6) * p[1].x, _r.randf_range(-0.6, 0.6) * p[1].y).rotated(p[2])
-			_batch.add(ModelKit.path(["props/Hay", "props/Barrel", "props/Cauldron"][i]), Vector3(q.x, 0, q.y), _r.randf() * TAU, KIT)
+			if i == 2:
+				_batch.add(CAMPO % "Bebedero", Vector3(q.x, 0, q.y), -p[2], 1.0)
+			else:
+				_batch.add(ModelKit.path(["props/Hay", "props/Barrel"][i]), Vector3(q.x, 0, q.y), _r.randf() * TAU, KIT)
 		_house(p[0] - Vector2.from_angle(p[2]) * (p[1].x + 10.0), p[0])  # la casa del que cuida el ganado
 	for a: float in [0.28, 2.5, -0.25]:
 		var m := _polar(a, 200.0)

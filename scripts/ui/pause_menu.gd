@@ -404,6 +404,7 @@ func _options_page() -> Control:
 	go.add_child(_button("Arena (Ctrl+F2)", _go_to.bind("res://scenes/arena.tscn")))
 	go.add_child(_button("Sala de combate (Ctrl+F6)", _go_to.bind("res://scenes/combat_room.tscn")))
 	go.add_child(_button("Pista de navegación (Ctrl+F7)", _go_to.bind("res://scenes/nav_course.tscn")))
+	go.add_child(_button("Animaciones (Ctrl+F9)", _go_to.bind("res://scenes/anim_room.tscn")))
 	var note := Label.new()
 	note.text = "Reiniciar el mundo, empezar de cero y cambiar de escenario no están disponibles mientras estás conectado en red."
 	note.modulate.a = 0.6
