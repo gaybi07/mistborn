@@ -20,12 +20,14 @@ import { createTerrain } from './world/terrain.js';
 import { createFreeCam } from './freecam.js';
 import { createSky } from './world/sky.js';
 import { createWeather } from './world/weather.js';
-import { paint } from './paint.js';
+import { paint, createPaint } from './paint.js';
+import { createPost } from './post.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
+renderer.info.autoReset = false; // (se cuenta el cuadro entero, con las pasadas de post.js; frame() lo pone a cero)
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -40,7 +42,7 @@ const ambient = new THREE.HemisphereLight();
 scene.add(sun, sun.target, ambient);
 const sky = createSky(scene);
 
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), createPaint()); // (tierra: sin aMat es 0)
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
@@ -59,7 +61,8 @@ quality.onChange((set) => {
   renderer.shadowMap.needsUpdate = true;
 });
 const stats = createStats(renderer, quality);
-const weather = createWeather({ scene, sun, ambient, sky });
+const weather = createWeather({ scene, sun, ambient, sky, renderer });
+const post = createPost(renderer, quality);
 
 /** Un aviso al pie de la pantalla (por ahora: por qué no hay destrucción). */
 function say(text) {
@@ -107,6 +110,7 @@ const clock = createClock();
 function frame(real) {
   const t0 = performance.now();
   clock.tick(real);
+  renderer.info.reset();
   while (performance.now() - t0 < lag) { /* ?lag: una máquina lenta */ }
   if (freecam) {
     freecam.update(clock.dt);
@@ -121,7 +125,7 @@ function frame(real) {
   sky.bake(renderer, clock.time, clock.frame);
   if (demo) { demo.update(clock.dt); demo.draw(); }
   if (clock.frame % quality.set.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
-  renderer.render(scene, camera);
+  post.render(scene, camera);
   stats(clock.real, performance.now() - t0);
   if (real == null) quality.sample(clock.real * 1000);
 }
@@ -131,8 +135,8 @@ function frame(real) {
 window.lab = {
   async step(dt = 1 / 60, n = 1) {
     for (let i = 0; i < n; i++) { frame(dt); if (physics) await physics.read(); }
-    if (demo) { demo.draw(); renderer.render(scene, camera); }
+    if (demo) { demo.draw(); renderer.info.reset(); post.render(scene, camera); }
   },
 };
 if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
-if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, paint };
+if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, paint, post };

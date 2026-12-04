@@ -11,10 +11,10 @@ import { flags } from './flags.js';
 
 const SETS = {
   // ratio: tope de píxeles de imagen por píxel de pantalla; scale: de eso, cuánto se dibuja (el resto se estira);
-  // shadow: lado del mapa de sombras del sol; shadowEvery: se rehace cada tantos cuadros.
-  high: { ratio: 1.5, scale: 1, shadow: 4096, shadowEvery: 1 },
-  medium: { ratio: 1, scale: 1, shadow: 2048, shadowEvery: 2 },
-  low: { ratio: 1, scale: 0.75, shadow: 1024, shadowEvery: 3 },
+  // shadow: lado del mapa de sombras del sol; shadowEvery: se rehace cada tantos cuadros; bloom: brillo (post.js).
+  high: { ratio: 1.5, scale: 1, shadow: 4096, shadowEvery: 1, bloom: 1 },
+  medium: { ratio: 1, scale: 1, shadow: 2048, shadowEvery: 2, bloom: 1 },
+  low: { ratio: 1, scale: 0.75, shadow: 1024, shadowEvery: 3, bloom: 0 },
 };
 export const GRADES = ['high', 'medium', 'low'];
 

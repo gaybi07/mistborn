@@ -88,6 +88,7 @@ export function createSky(scene) {
           // abajo del horizonte y a ras de él, el color de la niebla: así el suelo lejano se funde con el cielo
           col = mix(col, uFog, smoothstep(0.08, -0.02, h));
           gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     }),

@@ -10,7 +10,8 @@ import * as THREE from 'three';
 export const MAT = { DIRT: 0, COBBLE: 1, STONE: 2, WOOD: 3, TILE: 4, ROCK: 5 };
 
 /** Compartido por todos los materiales pintados: la ceniza posada (0–1), la bruma negra (densidad y color) y el reloj. */
-export const paint = { ash: { value: 0.3 }, mist: { value: 0 }, mistColor: { value: new THREE.Color() }, time: { value: 0 } };
+// fogColor: el de la niebla, lineal (three pasa el suyo en sRGB al dibujar en pantalla, porque lo mezcla después del tono)
+export const paint = { ash: { value: 0.3 }, mist: { value: 0 }, mistColor: { value: new THREE.Color() }, fogColor: { value: new THREE.Color() }, time: { value: 0 } };
 
 // La niebla de distancia exponencial como la de Godot (la de three es al cuadrado), y la bruma: nubes negras que se
 // arrastran por las calles con el viento, más densas a ras del suelo (dark_mist.gdshader). Se mira el ruido en el
@@ -22,7 +23,7 @@ const FOG_GLSL = /* glsl */ `
     #else
       float fogF = smoothstep(fogNear, fogFar, vFogDepth);
     #endif
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogF);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, fogF);
     // la bruma va encima de la niebla (si no, de noche la niebla la tapa a los pocos metros) y se apaga entre 80 y
     // 120 m, como la caja de bruma de Godot que sigue a la cámara: lo lejano queda gris
     if (uMist > 0.0 && vFogDepth < 120.0) {
@@ -42,7 +43,7 @@ const FOG_GLSL = /* glsl */ `
 // Paletas de los sombreadores de Godot (terrain, cobblestone, planks, building), un poco más claras: acá no hay
 // texturas PBR que levanten el detalle.
 export const PAINT_GLSL = /* glsl */ `
-  uniform float uAsh, uMist, uTime; uniform vec3 uMistColor;
+  uniform float uAsh, uMist, uTime; uniform vec3 uMistColor, uFogColor;
   varying float vMat; varying vec3 vWPos; varying vec3 vWNrm;
   float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   vec2 pHash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -131,7 +132,7 @@ export const PAINT_GLSL = /* glsl */ `
 export function createPaint({ vertexColors = false, extra } = {}) {
   const material = new THREE.MeshLambertMaterial({ vertexColors });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uAsh: paint.ash, uMist: paint.mist, uMistColor: paint.mistColor, uTime: paint.time });
+    Object.assign(shader.uniforms, { uAsh: paint.ash, uMist: paint.mist, uMistColor: paint.mistColor, uFogColor: paint.fogColor, uTime: paint.time });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aMat; varying float vMat; varying vec3 vWPos; varying vec3 vWNrm;')
       .replace('#include <worldpos_vertex>', /* glsl */ `#include <worldpos_vertex>
@@ -143,7 +144,11 @@ export function createPaint({ vertexColors = false, extra } = {}) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${PAINT_GLSL}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(vMat, diffuseColor.rgb, vWPos, PAINT_NORMAL);')
-      .replace('#include <fog_fragment>', FOG_GLSL);
+      // la niebla antes del tono (three la pone después): así es como en Godot, y da igual con el brillo de post.js
+      // (que dibuja en una textura sin tono y lo aplica al final)
+      .replace('#include <fog_fragment>', '')
+      .replace('#include <tonemapping_fragment>', `${FOG_GLSL}
+#include <tonemapping_fragment>`);
     shader.fragmentShader = '#ifndef PAINT_NORMAL\n#define PAINT_NORMAL normalize(vWNrm)\n#endif\n' + shader.fragmentShader;
     extra?.(shader);
   };

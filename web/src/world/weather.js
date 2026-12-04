@@ -16,7 +16,7 @@ export function sightRange({ day, weather, fog }) {
   return (day ? 38 : 16) * { ninguna: 2.2, poca: 1.6, mucha: 0.65 }[fog] * ({ lluvia: 0.75, ceniza: 0.7 }[weather] ?? 1);
 }
 
-export function createWeather({ scene, sun, ambient, sky }) {
+export function createWeather({ scene, sun, ambient, sky, renderer }) {
   const state = {
     day: flags.get('hora') !== 'noche',
     weather: WEATHERS.includes(flags.get('clima')) ? flags.get('clima') : 'despejado',
@@ -65,12 +65,14 @@ export function createWeather({ scene, sun, ambient, sky }) {
     u.uSunDir.value.copy(sunDir);
     sun.color.copy(day ? srgb(0.95, 0.74, 0.64) : srgb(0.62, 0.7, 0.92));
     sun.intensity = sunEnergy * 1.5;
+    renderer.toneMappingExposure = day ? 1.1 : 1;
     ambient.color.copy(day ? srgb(0.5, 0.46, 0.45) : srgb(0.62, 0.48, 0.42)).lerp(s[1], 0.4);
     ambient.groundColor.copy(ambient.color).multiplyScalar(0.45);
     ambient.intensity = ambientEnergy * 1.4;
 
     // la niebla de distancia: lo que se ve termina donde termina sightRange; nunca menos de lo que tapa DRAW_FAR
     scene.fog.color.copy(fogLight);
+    paint.fogColor.value.copy(fogLight);
     u.uFog.value.copy(noFog ? s[1] : fogLight);
     scene.fog.density = noFog ? 0 : Math.max((day ? 0.4 : 1) / sightRange(state), 3.9 / DRAW_FAR);
     // la bruma: nubes negras (de día, pardas y más ralas)
@@ -89,7 +91,7 @@ export function createWeather({ scene, sun, ambient, sky }) {
     else return;
     apply();
   });
-  sky.uniforms.uCloudsOn.value = flags.get('nubes') === '0' ? 0 : 1;   // ?nubes=0: sin nubes (para medir cuánto cuestan)
+  sky.uniforms.uCloudsOn.value = flags.get('nubes') === '0' ? 0 : 1;   // ?nubes=0: sin nubes (para medir cuánto cuestan, tools/cost.mjs)
   apply();
 
   return {
@@ -143,6 +145,7 @@ function createFall({ count, box, speed, size, maxPx, color, alpha, flutter = 0,
         float a = ${streak ? '1.0 - smoothstep(0.02, 0.06, abs(q.x))' : '1.0 - smoothstep(0.2, 0.5, length(q))'};
         if (a * vFade < 0.01) discard;
         gl_FragColor = vec4(uColor, a * vFade * uAlpha);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }));
