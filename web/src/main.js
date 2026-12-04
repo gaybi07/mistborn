@@ -3,6 +3,7 @@
 // siguientes (docs/migracion-web.md).
 //   ?hora= ?clima= ?niebla= ?bruma=0   la hora, el clima y la niebla (W8, ver world/weather.js; T, Y y U los cambian)
 //   (sin banderas: el monigote como jugador en un patio de prueba, W13; ver character/player.js)
+//   ?en=x,z        el jugador aparece ahí (el panel de pruebas, P, lo usa)
 //   ?libre         la cámara libre en vez del jugador
 //   ?cam=x,z,alto,mirax,miraz   la cámara libre, mirando desde ahí al empezar
 //   ?crater        cava un cráter de prueba en la Plaza Central (C cava donde mira la cámara)
@@ -26,6 +27,7 @@ import { createWater } from './world/water.js';
 import { createFreeCam } from './freecam.js';
 import { createPlayer } from './character/player.js';
 import { createYard } from './world/yard.js';
+import { createTasksPanel } from './tasks-panel.js';
 import { createSky } from './world/sky.js';
 import { createWeather } from './world/weather.js';
 import { paint, createPaint } from './paint.js';
@@ -98,8 +100,9 @@ const freecam = terrain && free && createFreeCam(camera, renderer.domElement, te
 let player = null;
 if (terrain && !free) {
   const meshes = createYard(scene, terrain.heightAt, [0, 34]);
+  const [sx, sz] = (flags.get('en') ?? '0,44').split(',').map(Number);
   player = createPlayer({ scene, camera, canvas: renderer.domElement, heightAt: terrain.heightAt, meshes,
-    start: new THREE.Vector3(0, terrain.heightAt(0, 44), 44) });
+    start: new THREE.Vector3(sx, terrain.heightAt(sx, sz), sz) });
 }
 if (terrain) {
   floor.visible = false;
@@ -165,5 +168,5 @@ window.lab = {
     if (demo) { demo.draw(); renderer.info.reset(); post.render(scene, camera); }
   },
 };
-if (!flags.has('capture')) renderer.setAnimationLoop(() => frame());
+if (!flags.has('capture')) { renderer.setAnimationLoop(() => frame()); createTasksPanel(); }
 if (flags.has('debug')) window.game = { renderer, scene, camera, clock, quality, physics, demo, terrain, weather, player, paint, post };
