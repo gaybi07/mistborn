@@ -1,5 +1,5 @@
 // Juega en tiempo real unos segundos y cuenta los cuadros lentos (más de 30 ms) y los errores de la página.
-// Uso: node tools/gaps.mjs [segundos=8] [calidad=high]. Falla si la página da errores; los cuadros lentos se informan.
+// Uso: node tools/gaps.mjs [segundos=8] [calidad=high] [más banderas, p. ej. demo=cajas]. Falla si la página da errores; los cuadros lentos se informan.
 // Los tiempos solo valen si la placa es la de verdad: el informe dice cuál dibujó.
 import { pathToFileURL } from 'node:url';
 import { writeFileSync } from 'node:fs';
@@ -7,11 +7,11 @@ import { openLab, outDir } from './lab.mjs';
 
 const SLOW = 30;
 
-export async function gaps(seconds = 8, grade = 'high') {
+export async function gaps(seconds = 8, grade = 'high', extra = '') {
   const lab = await openLab();
   let report;
   try {
-    const page = await lab.open(`?q=${grade}&debug`);
+    const page = await lab.open(`?q=${grade}&debug${extra ? `&${extra}` : ''}`);
     const times = await page.evaluate((ms) => new Promise((done) => {
       const out = [];
       let last = performance.now();
@@ -28,12 +28,12 @@ export async function gaps(seconds = 8, grade = 'high') {
     };
   } finally { await lab.close(); }
   writeFileSync(new URL('gaps.json', outDir('')), JSON.stringify(report, null, 2));
-  console.log(`gaps (${report.gpu}, ${grade}): ${report.frames} cuadros en ${seconds} s, mediana ${report.median} ms, `
+  console.log(`gaps (${report.gpu}, ${grade}${extra ? `, ${extra}` : ''}): ${report.frames} cuadros en ${seconds} s, mediana ${report.median} ms, `
     + `p95 ${report.p95} ms, máx ${report.max} ms, ${report.slow.length} de más de ${SLOW} ms`);
   for (const e of report.errors) console.log(`ERROR en la página: ${e}`);
   return report.errors.length === 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exit((await gaps(Number(process.argv[2]) || 8, process.argv[3] ?? 'high')) ? 0 : 1);
+  process.exit((await gaps(Number(process.argv[2]) || 8, process.argv[3] ?? 'high', process.argv[4] ?? '')) ? 0 : 1);
 }

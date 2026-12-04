@@ -10,6 +10,7 @@ export const BUDGET = { calls: 200, programs: 64 };
 /** Las vistas que se miden; cada tarea que suma algo pesado suma la suya (la ciudad, la plaza, una pelea...). */
 export const VIEWS = [
   { name: 'inicio', query: '?q=high', steps: 60 },
+  { name: 'cajas', query: '?q=high&demo=cajas', steps: 240 },
 ];
 
 export async function perf() {
@@ -17,8 +18,8 @@ export async function perf() {
   try {
     for (const v of VIEWS) {
       const page = await lab.open(`${v.query}&capture&debug`);
-      rows.push({ name: v.name, ...await page.evaluate((n) => {
-        window.lab.step(1 / 60, n);
+      rows.push({ name: v.name, ...await page.evaluate(async (n) => {
+        await window.lab.step(1 / 60, n);
         const { render, memory, programs } = window.game.renderer.info;
         return { calls: render.calls, triangles: render.triangles, programs: programs.length, geometries: memory.geometries, textures: memory.textures };
       }, v.steps) });

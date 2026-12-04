@@ -1,0 +1,25 @@
+// three-avbd: GPU rigid-body physics for Three.js (WebGPU), on Augmented Vertex Block Descent
+// (Giles, Diaz and Yuksel, SIGGRAPH 2025). See docs/API.md.
+
+export { World, Body, Joint, WorldJoint, recommendedLimits } from './world.ts';
+export type { ReadResult, StepOptions, WorldOptions, SdfBodyBinding, BodyState, BodyOptions, BoxOptions, SphereOptions, HullOptions, RayHit, RaycastOptions, JointOptions, WorldJointOptions, SpringOptions, ContactEvent, Vec3, Quat } from './world.ts';
+export { BodyMesh, ParticleMesh, hullGeometry } from './mesh.ts';
+export { ParticleSet, DistanceConstraints, Attachment, Target, TargetGroup } from './particles.ts';
+export type { ParticleOptions, DistanceEnd, DistanceOptions, AttachOptions, TargetPose } from './particles.ts';
+export type { Ray } from '../avbd3d/gpu/raycast.ts';
+export { QuerySnapshot, QuerySnapshotStaleError, QuerySnapshotDisposedError } from './query-snapshot.ts';
+export type { QuerySnapshotOptions, QueryShape, QuerySphere, QueryBox, QueryCapsule, SweepShape, QueryPose, QueryFilter, ListQueryOptions, ClosestPointOptions, SnapshotBodyRef, SnapshotRayHit, SnapshotOverlapHit, SnapshotSweepHit, SnapshotClosestHit, SnapshotList } from './query-snapshot.ts';
+export { convexHull, type HullShape } from '../avbd3d/shapes.ts';
+export type { BodyMeshOptions, ParticleMeshOptions } from './mesh.ts';
+
+export type { SdfBroadphaseOptions } from '../avbd3d/gpu/sdf-broadphase.ts';
+
+export type { BodyDamping, DampingOptions } from './world-validation.ts';
+
+export { deviceCapabilities } from './capabilities.ts';
+export type { DeviceCapabilities, WorldCapabilities } from './capabilities.ts';
+
+export { BodyLifecycleError, BodyDisabledError, UnsupportedLifecycleError } from './lifecycle.ts';
+
+export { StorageCapacityError, StorageLimitError, STORAGE_FLOORS } from '../avbd3d/gpu/storage-budget.ts';
+export type { WorldStorageOptions, FixedStoragePlan, StorageResource } from '../avbd3d/gpu/storage-budget.ts';
